@@ -2,12 +2,23 @@ package main
 
 import (
 	"context"
+	"database/sql"
+	"fmt"
+	"html/template"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
+	"1337b04rd/internal/adapters/api"
+	"1337b04rd/internal/adapters/database"
+	"1337b04rd/internal/adapters/storage"
 	"1337b04rd/internal/config"
+	"1337b04rd/internal/domain/service"
+	"1337b04rd/internal/handlers"
+	"1337b04rd/internal/middleware"
 )
 
 func main() {
@@ -31,77 +42,77 @@ func main() {
 	signal.Notify(signalCh, syscall.SIGINT, syscall.SIGTERM)
 
 	// Initialize database
-	// db, err := sql.Open("postgres", cfg.DatabaseURL)
-	// if err != nil {
-	// 	slog.Error("Failed to connect to database", slog.String("error", err.Error()))
-	// 	os.Exit(1)
-	// }
-	// defer db.Close()
+	db, err := sql.Open("postgres", cfg.DatabaseURL)
+	if err != nil {
+		slog.Error("Failed to connect to database", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+	defer db.Close()
 
 	// Load templates
-	// templates, err := template.ParseGlob(fmt.Sprintf("%s/*.html", cfg.TemplatesDir))
-	// if err != nil {
-	// 	slog.Error("Failed to load templates", slog.String("error", err.Error()))
-	// 	os.Exit(1)
-	// }
+	templates, err := template.ParseGlob(fmt.Sprintf("%s/*.html", cfg.TemplatesDir))
+	if err != nil {
+		slog.Error("Failed to load templates", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
 
 	// Initialize dependencies
-	// repo := database.NewPostgresRepository(db)
-	// s3Client := storage.NewS3Storage(cfg.S3Endpoint, cfg.S3Region, cfg.S3Bucket, cfg.S3AccessKey, cfg.S3SecretKey)
-	// rickAndMortyClient := api.NewRickAndMortyAPIClient(cfg.RickAndMortyAPI)
+	repo := database.NewPostgresRepository(db)
+	s3Client := storage.NewS3Storage(cfg.S3Endpoint, cfg.S3Region, cfg.S3Bucket, cfg.S3AccessKey, cfg.S3SecretKey)
+	rickAndMortyClient := api.NewRickAndMortyAPIClient(cfg.RickAndMortyAPI)
 
 	// Initialize services
-	// userService := service.NewUserService(repo, rickAndMortyClient)
-	// sessionService := service.NewSessionService(repo, userService)
-	// postService := service.NewPostService(repo, s3Client)
-	// commentService := service.NewCommentService(repo, s3Client)
-	// cleanupService := service.NewCleanupService(repo, postService)
+	userService := service.NewUserService(repo, rickAndMortyClient)
+	sessionService := service.NewSessionService(repo, userService)
+	postService := service.NewPostService(repo, s3Client)
+	commentService := service.NewCommentService(repo, s3Client)
+	cleanupService := service.NewCleanupService(repo, postService)
 
 	// Initialize handlers and middleware
-	// postHandler := handlers.NewPostHandler(postService, commentService, templates)
-	// sessionMiddleware := middleware.NewSessionMiddleware(sessionService, userService)
+	postHandler := handlers.NewPostHandler(postService, commentService, templates)
+	sessionMiddleware := middleware.NewSessionMiddleware(sessionService, userService)
 
 	// Set up HTTP routes
-	// mux := http.NewServeMux()
-	// mux.HandleFunc("/", postHandler.GetCatalog)
-	// mux.HandleFunc("/archive", postHandler.GetArchive)
-	// mux.HandleFunc("/post/", postHandler.GetPost)
-	// mux.HandleFunc("/archived-post/", postHandler.GetArchivedPost)
-	// mux.HandleFunc("/create-post", postHandler.GetCreatePostPage)
-	// mux.HandleFunc("/api/posts", postHandler.CreatePost)
-	// mux.HandleFunc("/api/comments", postHandler.CreateComment)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", postHandler.GetCatalog)
+	mux.HandleFunc("/archive", postHandler.GetArchive)
+	mux.HandleFunc("/post/", postHandler.GetPost)
+	mux.HandleFunc("/archived-post/", postHandler.GetArchivedPost)
+	mux.HandleFunc("/create-post", postHandler.GetCreatePostPage)
+	mux.HandleFunc("/api/posts", postHandler.CreatePost)
+	mux.HandleFunc("/api/comments", postHandler.CreateComment)
 
 	// Start the cleanup service
-	// go cleanupService.Start(ctx)
+	go cleanupService.Start(ctx)
 
 	// Start the HTTP server
-	// server := &http.Server{
-	// 	Addr:    fmt.Sprintf(":%d", cfg.Port),
-	// 	Handler: sessionMiddleware.Middleware(mux),
-	// }
+	server := &http.Server{
+		Addr:    fmt.Sprintf(":%d", cfg.Port),
+		Handler: sessionMiddleware.Middleware(mux),
+	}
 
-	// go func() {
-	// 	slog.Info("Server starting", slog.Int("port", cfg.Port))
-	// 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-	// 		slog.Error("Server failed", slog.String("error", err.Error()))
-	// 		cancel()
-	// 	}
-	// }()
+	go func() {
+		slog.Info("Server starting", slog.Int("port", cfg.Port))
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			slog.Error("Server failed", slog.String("error", err.Error()))
+			cancel()
+		}
+	}()
 
 	// Wait for a signal to shut down
-	// sig := <-signalCh
-	// slog.Info("Received signal, shutting down", slog.String("signal", sig.String()))
+	sig := <-signalCh
+	slog.Info("Received signal, shutting down", slog.String("signal", sig.String()))
 
 	// Gracefully shut down the server
-	// shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
-	// defer shutdownCancel()
+	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer shutdownCancel()
 
-	// if err := server.Shutdown(shutdownCtx); err != nil {
-	// 	slog.Error("Server shutdown failed", slog.String("error", err.Error()))
-	// }
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		slog.Error("Server shutdown failed", slog.String("error", err.Error()))
+	}
 
 	// Stop the cleanup service
-	// cleanupService.Stop()
+	cleanupService.Stop()
 
 	slog.Info("Server stopped")
 }

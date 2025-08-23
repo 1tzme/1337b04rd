@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"1337b04rd/internal/domain/models"
+	"1337b04rd/internal/core/models"
 	"1337b04rd/internal/ports"
 )
 
@@ -41,6 +41,6 @@ func (s *SessionService) ValidateSession(ctx context.Context, id string) (bool, 
 
 // DeleteSession deletes a session
 func (s *SessionService) DeleteSession(ctx context.Context, id string) error {
-	// Empty implementation
+	// TODO: Implement delete session logic
 	return nil
 }

@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"1337b04rd/internal/domain/models"
+	"1337b04rd/internal/core/models"
 	"1337b04rd/internal/ports"
 )
 
@@ -40,20 +40,20 @@ func (s *PostService) GetActivePosts(ctx context.Context) ([]*models.Post, error
 	return nil, nil
 }
 
-// GetAllPosts gets all posts including archived ones (for archive page)
-func (s *PostService) GetAllPosts(ctx context.Context) ([]*models.Post, error) {
-	// Empty implementation
-	return nil, nil
-}
-
 // ArchivePost archives a post
 func (s *PostService) ArchivePost(ctx context.Context, id string) error {
-	// Empty implementation
+	// TODO: Implement archiving logic
 	return nil
 }
 
 // DeletePost deletes a post
 func (s *PostService) DeletePost(ctx context.Context, id string) error {
-	// Empty implementation
+	// TODO: Implement delete logic
 	return nil
+}
+
+// GetAllPosts gets all posts including archived ones
+func (s *PostService) GetAllPosts(ctx context.Context) ([]*models.Post, error) {
+	// TODO: Implement get all posts logic
+	return nil, nil
 }

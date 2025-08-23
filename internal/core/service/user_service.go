@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"1337b04rd/internal/domain/models"
+	"1337b04rd/internal/core/models"
 	"1337b04rd/internal/ports"
 )
 

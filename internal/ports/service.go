@@ -5,7 +5,7 @@ import (
 	"io"
 	"time"
 
-	"1337b04rd/internal/domain/models"
+	"1337b04rd/internal/core/models"
 )
 
 // PostService defines the interface for post operations

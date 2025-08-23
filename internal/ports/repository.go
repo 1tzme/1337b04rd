@@ -3,7 +3,7 @@ package ports
 import (
 	"context"
 
-	"1337b04rd/internal/domain/models"
+	"1337b04rd/internal/core/models"
 )
 
 // Repository defines the interface for database operations

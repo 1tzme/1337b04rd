@@ -15,10 +15,10 @@ import (
 	"1337b04rd/internal/adapters/api"
 	"1337b04rd/internal/adapters/database"
 	"1337b04rd/internal/adapters/storage"
-	"1337b04rd/internal/config"
-	"1337b04rd/internal/domain/service"
-	"1337b04rd/internal/handlers"
-	"1337b04rd/internal/middleware"
+	"1337b04rd/internal/core/config"
+	"1337b04rd/internal/core/handlers"
+	"1337b04rd/internal/core/middleware"
+	"1337b04rd/internal/core/service"
 )
 
 func main() {

@@ -5,7 +5,7 @@ import (
 	"context"
 	"database/sql"
 
-	"1337b04rd/internal/domain/models"
+	"1337b04rd/internal/core/models"
 )
 
 // PostgresRepository implements the ports.Repository interface

@@ -20,7 +20,7 @@ type Post struct {
 type Comment struct {
 	ID        string
 	PostID    string
-	ReplyToID string // ID of the post or comment this is replying to
+	ReplyToID string
 	Text      string
 	ImagePath string
 	UserID    string

@@ -1,3 +1,4 @@
+// TODO: Implement missing repository methods and improve SQL queries as needed
 package database
 
 import (
@@ -21,32 +22,56 @@ func NewPostgresRepository(db *sql.DB) *PostgresRepository {
 
 // CreatePost creates a new post in the database
 func (r *PostgresRepository) CreatePost(ctx context.Context, post *models.Post) error {
-	// Empty implementation
-	return nil
+	query := `INSERT INTO posts (id, title, text, image_path, user_id, user_name, avatar, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`
+	_, err := r.db.ExecContext(ctx, query, post.ID, post.Title, post.Text, post.ImagePath, post.UserID, post.UserName, post.Avatar, post.CreatedAt)
+	return err
 }
 
 // GetPost gets a post by ID from the database
 func (r *PostgresRepository) GetPost(ctx context.Context, id string) (*models.Post, error) {
-	// Empty implementation
-	return nil, nil
+	query := `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at FROM posts WHERE id = $1`
+	row := r.db.QueryRowContext(ctx, query, id)
+	var post models.Post
+	err := row.Scan(&post.ID, &post.Title, &post.Text, &post.ImagePath, &post.UserID, &post.UserName, &post.Avatar, &post.CreatedAt)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &post, nil
 }
 
 // GetPosts gets all posts from the database
 func (r *PostgresRepository) GetPosts(ctx context.Context, archived bool) ([]*models.Post, error) {
-	// Empty implementation
-	return nil, nil
+	query := `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at FROM posts`
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var posts []*models.Post
+	for rows.Next() {
+		var post models.Post
+		err := rows.Scan(&post.ID, &post.Title, &post.Text, &post.ImagePath, &post.UserID, &post.UserName, &post.Avatar, &post.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+		posts = append(posts, &post)
+	}
+	return posts, nil
 }
 
 // ArchivePost archives a post in the database
 func (r *PostgresRepository) ArchivePost(ctx context.Context, id string) error {
-	// Empty implementation
 	return nil
 }
 
 // DeletePost deletes a post from the database
 func (r *PostgresRepository) DeletePost(ctx context.Context, id string) error {
-	// Empty implementation
-	return nil
+	query := `DELETE FROM posts WHERE id = $1`
+	_, err := r.db.ExecContext(ctx, query, id)
+	return err
 }
 
 // CreateComment creates a new comment in the database

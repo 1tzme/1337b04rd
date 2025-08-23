@@ -2,9 +2,9 @@ package api
 
 import (
 	"context"
-	"net/http"
-	"fmt"
 	"encoding/json"
+	"fmt"
+	"net/http"
 )
 
 // RickAndMortyAPIClient implements the ports.APIClient interface
@@ -46,16 +46,4 @@ func (c *RickAndMortyAPIClient) GetCharacter(ctx context.Context, id int) (map[s
 		"name":  result.Name,
 		"image": result.Image,
 	}, nil
-}
-
-// GetCharacters gets all characters (paginated)
-func (c *RickAndMortyAPIClient) GetCharacters(ctx context.Context, page int) ([]map[string]interface{}, int, error) {
-	// Empty implementation
-	return nil, 0, nil
-}
-
-// GetTotalCharacters gets the total count of characters
-func (c *RickAndMortyAPIClient) GetTotalCharacters(ctx context.Context) (int, error) {
-	// Empty implementation
-	return 0, nil
 }

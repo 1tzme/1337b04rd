@@ -12,9 +12,9 @@ import (
 	"syscall"
 	"time"
 
-	"1337b04rd/internal/adapters/api"
-	"1337b04rd/internal/adapters/database"
-	"1337b04rd/internal/adapters/storage"
+	"1337b04rd/internal/adapter/api"
+	storage "1337b04rd/internal/adapter/aws"
+	"1337b04rd/internal/adapter/database"
 	"1337b04rd/internal/core/config"
 	"1337b04rd/internal/core/handlers"
 	"1337b04rd/internal/core/middleware"

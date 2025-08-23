@@ -4,17 +4,17 @@ import (
 	"context"
 
 	"1337b04rd/internal/core/models"
-	"1337b04rd/internal/ports"
+	"1337b04rd/internal/port"
 )
 
 // SessionService implements the ports.SessionService interface
 type SessionService struct {
-	repo        ports.Repository
-	userService ports.UserService
+	repo        port.Repository
+	userService port.UserService
 }
 
 // NewSessionService creates a new SessionService
-func NewSessionService(repo ports.Repository, userService ports.UserService) *SessionService {
+func NewSessionService(repo port.Repository, userService port.UserService) *SessionService {
 	return &SessionService{
 		repo:        repo,
 		userService: userService,

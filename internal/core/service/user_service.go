@@ -4,17 +4,17 @@ import (
 	"context"
 
 	"1337b04rd/internal/core/models"
-	"1337b04rd/internal/ports"
+	"1337b04rd/internal/port"
 )
 
 // UserService implements the ports.UserService interface
 type UserService struct {
-	repo      ports.Repository
-	apiClient ports.APIClient
+	repo      port.Repository
+	apiClient port.APIClient
 }
 
 // NewUserService creates a new UserService
-func NewUserService(repo ports.Repository, apiClient ports.APIClient) *UserService {
+func NewUserService(repo port.Repository, apiClient port.APIClient) *UserService {
 	return &UserService{
 		repo:      repo,
 		apiClient: apiClient,

@@ -4,18 +4,18 @@ import (
 	"context"
 	"time"
 
-	"1337b04rd/internal/ports"
+	"1337b04rd/internal/port"
 )
 
 // CleanupService implements the ports.CleanupService interface
 type CleanupService struct {
-	repo        ports.Repository
-	postService ports.PostService
+	repo        port.Repository
+	postService port.PostService
 	quitChan    chan struct{}
 }
 
 // NewCleanupService creates a new CleanupService
-func NewCleanupService(repo ports.Repository, postService ports.PostService) *CleanupService {
+func NewCleanupService(repo port.Repository, postService port.PostService) *CleanupService {
 	return &CleanupService{
 		repo:        repo,
 		postService: postService,

@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 
-	"1337b04rd/internal/ports"
+	ports "1337b04rd/internal/port"
 )
 
 // SessionMiddleware provides session management middleware

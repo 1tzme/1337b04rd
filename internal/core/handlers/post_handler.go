@@ -4,7 +4,7 @@ import (
 	"html/template"
 	"net/http"
 
-	"1337b04rd/internal/ports"
+	ports "1337b04rd/internal/port"
 )
 
 // PostHandler handles HTTP requests related to posts

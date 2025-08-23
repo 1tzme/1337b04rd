@@ -5,17 +5,17 @@ import (
 	"io"
 
 	"1337b04rd/internal/core/models"
-	"1337b04rd/internal/ports"
+	"1337b04rd/internal/port"
 )
 
 // PostService implements the ports.PostService interface
 type PostService struct {
-	repo    ports.Repository
-	storage ports.Storage
+	repo    port.Repository
+	storage port.Storage
 }
 
 // NewPostService creates a new PostService
-func NewPostService(repo ports.Repository, storage ports.Storage) *PostService {
+func NewPostService(repo port.Repository, storage port.Storage) *PostService {
 	return &PostService{
 		repo:    repo,
 		storage: storage,

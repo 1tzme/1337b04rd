@@ -5,17 +5,17 @@ import (
 	"io"
 
 	"1337b04rd/internal/core/models"
-	"1337b04rd/internal/ports"
+	"1337b04rd/internal/port"
 )
 
 // CommentService implements the ports.CommentService interface
 type CommentService struct {
-	repo    ports.Repository
-	storage ports.Storage
+	repo    port.Repository
+	storage port.Storage
 }
 
 // NewCommentService creates a new CommentService
-func NewCommentService(repo ports.Repository, storage ports.Storage) *CommentService {
+func NewCommentService(repo port.Repository, storage port.Storage) *CommentService {
 	return &CommentService{
 		repo:    repo,
 		storage: storage,

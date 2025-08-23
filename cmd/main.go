@@ -58,7 +58,11 @@ func main() {
 
 	// Initialize dependencies
 	repo := database.NewPostgresRepository(db)
-	s3Client := storage.NewS3Storage(cfg.S3Endpoint, cfg.S3Region, cfg.S3Bucket, cfg.S3AccessKey, cfg.S3SecretKey)
+	s3Client, err := storage.NewS3Storage(cfg.S3Endpoint, cfg.S3Bucket, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3UseSSL)
+	if err != nil {
+		slog.Error("Failed to initialize S3 storage", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
 	rickAndMortyClient := api.NewRickAndMortyAPIClient(cfg.RickAndMortyAPI)
 
 	// Initialize services

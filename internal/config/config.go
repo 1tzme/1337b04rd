@@ -11,10 +11,10 @@ type Config struct {
 	Port            int
 	DatabaseURL     string
 	S3Endpoint      string
-	S3Region        string
 	S3Bucket        string
 	S3AccessKey     string
 	S3SecretKey     string
+	S3UseSSL        bool
 	RickAndMortyAPI string
 	TemplatesDir    string
 }
@@ -38,10 +38,10 @@ func NewConfig() (*Config, error) {
 	// Load other config from environment variables
 	config.DatabaseURL = getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/1337b04rd?sslmode=disable")
 	config.S3Endpoint = getEnv("S3_ENDPOINT", "localhost:9000")
-	config.S3Region = getEnv("S3_REGION", "us-east-1")
 	config.S3Bucket = getEnv("S3_BUCKET", "1337b04rd")
 	config.S3AccessKey = getEnv("S3_ACCESS_KEY", "minioadmin")
 	config.S3SecretKey = getEnv("S3_SECRET_KEY", "minioadmin")
+	config.S3UseSSL = getEnvBool("S3_USE_SSL", false)
 	config.RickAndMortyAPI = getEnv("RICK_AND_MORTY_API", "https://rickandmortyapi.com/api")
 	config.TemplatesDir = getEnv("TEMPLATES_DIR", "./templates")
 
@@ -55,6 +55,21 @@ func getEnv(key, defaultValue string) string {
 		return defaultValue
 	}
 	return value
+}
+
+// getEnvBool returns the boolean value of an environment variable, or the default if not set or invalid
+func getEnvBool(key string, defaultVal bool) bool {
+	val := os.Getenv(key)
+	if val == "" {
+		return defaultVal
+	}
+	switch val {
+	case "1", "true", "TRUE", "True":
+		return true
+	case "0", "false", "FALSE", "False":
+		return false
+	}
+	return defaultVal
 }
 
 // Print usage information

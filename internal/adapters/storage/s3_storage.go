@@ -21,11 +21,10 @@ type S3Storage struct {
 }
 
 // NewS3Storage creates a new S3Storage
-func NewS3Storage(endpoint, region, bucket, accessKey, secretKey string, useSSL bool) (*S3Storage, error) {
+func NewS3Storage(endpoint, bucket, accessKey, secretKey string, useSSL bool) (*S3Storage, error) {
 	client, err := minio.New(endpoint, &minio.Options{
 		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
 		Secure: useSSL,
-		Region: region,
 	})
 	if err != nil {
 		return nil, err

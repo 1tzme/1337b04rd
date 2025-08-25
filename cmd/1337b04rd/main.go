@@ -53,11 +53,18 @@ func main() {
 	defer db.Close()
 
 	// Load templates
-	templates, err := template.ParseGlob(fmt.Sprintf("%s/*.html", cfg.TemplatesDir))
+	templates, err := template.New("").ParseGlob(fmt.Sprintf("%s/*.html", cfg.TemplatesDir))
 	if err != nil {
 		slog.Error("Failed to load templates", slog.String("error", err.Error()))
 		os.Exit(1)
 	}
+
+	// Set up template functions
+	templates = templates.Funcs(template.FuncMap{
+		"formatDate": func(t time.Time) string {
+			return t.Format("Jan 02, 2006 at 15:04")
+		},
+	})
 
 	// Initialize dependencies
 	repo := database.NewPostgresRepository(db)

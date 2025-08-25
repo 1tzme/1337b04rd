@@ -19,6 +19,9 @@ import (
 	"1337b04rd/internal/core/handlers"
 	"1337b04rd/internal/core/middleware"
 	"1337b04rd/internal/core/service"
+
+	// Import the PostgreSQL driver
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 func main() {

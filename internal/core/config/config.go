@@ -36,7 +36,24 @@ func NewConfig() (*Config, error) {
 	}
 
 	// Load other config from environment variables
-	config.DatabaseURL = getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/1337b04rd?sslmode=disable")
+	// Check for individual database env vars and construct the connection string
+	dbHost := getEnv("DB_HOST", "localhost")
+	dbPort := getEnv("DB_PORT", "5432")
+	dbUser := getEnv("DB_USER", "postgres")
+	dbPass := getEnv("DB_PASSWORD", "postgres")
+	dbName := getEnv("DB_NAME", "1337b04rd")
+
+	// Default database URL, will be overridden if individual env vars are present
+	defaultDBURL := "postgres://postgres:postgres@localhost:5432/1337b04rd?sslmode=disable"
+
+	// If the individual DB env vars are set, construct the connection string
+	if os.Getenv("DB_HOST") != "" {
+		config.DatabaseURL = fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
+			dbUser, dbPass, dbHost, dbPort, dbName)
+	} else {
+		config.DatabaseURL = getEnv("DATABASE_URL", defaultDBURL)
+	}
+
 	config.S3Endpoint = getEnv("S3_ENDPOINT", "localhost:9000")
 	config.S3Bucket = getEnv("S3_BUCKET", "1337b04rd")
 	config.S3AccessKey = getEnv("S3_ACCESS_KEY", "minioadmin")

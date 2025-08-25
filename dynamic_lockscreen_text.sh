@@ -6,14 +6,32 @@
 
 # Function to detect the display manager
 detect_display_manager() {
-    if pgrep gdm >/dev/null; then
+    # Check for running processes first
+    if pgrep gdm >/dev/null 2>&1; then
         echo "gdm"
-    elif pgrep lightdm >/dev/null; then
+        return
+    elif pgrep lightdm >/dev/null 2>&1; then
         echo "lightdm"
-    elif pgrep sddm >/dev/null; then
+        return
+    elif pgrep sddm >/dev/null 2>&1; then
+        echo "sddm"
+        return
+    fi
+    
+    # If process check fails, look for installed display managers
+    if [ -f "/usr/bin/gdm" ] || [ -f "/usr/bin/gdm3" ] || [ -d "/etc/gdm" ] || [ -d "/etc/gdm3" ]; then
+        echo "gdm"
+    elif [ -f "/usr/bin/lightdm" ] || [ -d "/etc/lightdm" ]; then
+        echo "lightdm"
+    elif [ -f "/usr/bin/sddm" ] || [ -d "/etc/sddm" ]; then
         echo "sddm"
     else
-        echo "unknown"
+        # Check if we're in WSL (Windows Subsystem for Linux)
+        if grep -q "Microsoft" /proc/version 2>/dev/null; then
+            echo "wsl"
+        else
+            echo "unknown"
+        fi
     fi
 }
 
@@ -178,13 +196,15 @@ display_help() {
     echo "  -f, --file FILE       Custom text file (one message per line)"
     echo "  -i, --interval MINS   Update interval in minutes (for daemon mode)"
     echo "  -d, --daemon          Run as a daemon, updating at intervals"
+    echo "  -p, --preview         Preview mode (doesn't require root, doesn't modify system)"
     echo "  -h, --help            Display this help message"
     echo ""
     echo "Examples:"
-    echo "  $0 --text \"Welcome to my computer\""
-    echo "  $0 --source quotes"
-    echo "  $0 --source custom --file /path/to/messages.txt"
-    echo "  $0 --source time --interval 10 --daemon"
+    echo "  sudo $0 --text \"Welcome to my computer\""
+    echo "  sudo $0 --source quotes"
+    echo "  sudo $0 --source custom --file /path/to/messages.txt"
+    echo "  sudo $0 --source time --interval 10 --daemon"
+    echo "  $0 --preview --source quotes     (test without changing system settings)"
 }
 
 # Default values
@@ -193,6 +213,7 @@ SOURCE="default"
 CUSTOM_TEXT_FILE=""
 INTERVAL=60  # Default interval is 60 minutes
 DAEMON_MODE=false
+PREVIEW_MODE=false
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -217,6 +238,10 @@ while [[ $# -gt 0 ]]; do
             DAEMON_MODE=true
             shift
             ;;
+        -p|--preview)
+            PREVIEW_MODE=true
+            shift
+            ;;
         -h|--help)
             display_help
             exit 0
@@ -229,15 +254,34 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Check for root privileges if not in daemon mode or just showing help
-if ! $DAEMON_MODE && [ "$1" != "-h" ] && [ "$1" != "--help" ] && [ "$(id -u)" -ne 0 ]; then
-    echo "This script requires root privileges to modify lock screen settings."
-    echo "Please run with sudo."
+# Detect the display manager first (this doesn't require root)
+DISPLAY_MANAGER=$(detect_display_manager)
+
+# Check for root privileges if needed based on display manager and operation
+if [ "$DISPLAY_MANAGER" == "wsl" ]; then
+    echo "Detected Windows Subsystem for Linux (WSL)."
+    echo "This script is designed for native Linux systems with display managers."
+    echo "It cannot modify lock screen settings in WSL."
+    echo ""
+    echo "If you're just testing the script, you can use the '--preview' option:"
+    echo "  ./dynamic_lockscreen_text.sh --preview --source quotes"
+    exit 1
+elif [ "$DISPLAY_MANAGER" == "unknown" ]; then
+    echo "No supported display manager detected."
+    echo "This script works with GDM, LightDM, or SDDM."
+    echo ""
+    echo "If you're just testing the script, you can use the '--preview' option:"
+    echo "  ./dynamic_lockscreen_text.sh --preview --source quotes"
+    exit 1
+elif ! $DAEMON_MODE && [ "$1" != "-h" ] && [ "$1" != "--help" ] && [ "$PREVIEW_MODE" != "true" ] && [ "$(id -u)" -ne 0 ]; then
+    echo "This script requires root privileges to modify $DISPLAY_MANAGER lock screen settings."
+    echo "Please run with sudo:"
+    echo "  sudo ./dynamic_lockscreen_text.sh $*"
+    echo ""
+    echo "If you're just testing the script, you can use the '--preview' option:"
+    echo "  ./dynamic_lockscreen_text.sh --preview --source quotes"
     exit 1
 fi
-
-# Detect the display manager
-DISPLAY_MANAGER=$(detect_display_manager)
 
 update_lock_screen() {
     # Generate or use the provided message
@@ -245,6 +289,16 @@ update_lock_screen() {
         MESSAGE=$(generate_text "$SOURCE")
     else
         MESSAGE="$TEXT"
+    fi
+    
+    # Preview mode just shows the message
+    if [ "$PREVIEW_MODE" == "true" ]; then
+        echo "============================================="
+        echo "PREVIEW MODE - Message that would be displayed:"
+        echo "$MESSAGE"
+        echo "============================================="
+        echo "(No changes were made to system settings)"
+        return 0
     fi
     
     # Set the message based on the detected display manager

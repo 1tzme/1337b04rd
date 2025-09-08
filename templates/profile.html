@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>1337b04rd | My Profile</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-color: #ecf0f1;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #bdc3c7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Roboto', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+        }
+        
+        .site-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .site-title {
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        /* Navigation Styles */
+        nav {
+            margin: 0.5rem 0;
+        }
+        
+        nav a {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 3px;
+            margin: 0 0.25rem;
+            transition: background-color 0.2s;
+        }
+        
+        nav a:hover {
+            background-color: var(--accent-color);
+        }
+        
+        /* Profile Styles */
+        .profile-card {
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 2rem;
+            border: 5px solid var(--primary-color);
+        }
+        
+        .profile-info {
+            flex-grow: 1;
+        }
+        
+        .profile-name {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+        
+        .profile-meta {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .profile-stats {
+            display: flex;
+            margin-bottom: 2rem;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+        
+        .stat-item {
+            flex-grow: 1;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        /* Activity Section */
+        .activity-section h3 {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .activity-list {
+            list-style-type: none;
+        }
+        
+        .activity-item {
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .activity-title {
+            font-weight: bold;
+        }
+        
+        .activity-date {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        .activity-content {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.5rem;
+            font-size: 0.95rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            padding: 1rem 0;
+            color: #777;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container site-header">
+            <h1 class="site-title">1337b04rd</h1>
+            <h2 class="page-title">My Profile</h2>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/create-post">Create Post</a>
+                <a href="/archive">Archive</a>
+                <a href="/profile" class="active">Profile</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Profile Card -->
+        <section class="profile-card">
+            <div class="profile-header">
+                <img class="profile-avatar" src="{{.AvatarURL}}" alt="Profile Avatar">
+                <div class="profile-info">
+                    <h2 class="profile-name">{{.UserName}}</h2>
+                    <div class="profile-meta">
+                        <p>Session ID: {{.SessionID}}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-value">{{.PostsCount}}</div>
+                    <div class="stat-label">Posts</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{.CommentsCount}}</div>
+                    <div class="stat-label">Comments</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{.TotalImages}}</div>
+                    <div class="stat-label">Images</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2025 1337b04rd - A simple imageboard</p>
+    </footer>
+</body>
+</html>

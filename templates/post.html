@@ -225,6 +225,7 @@
                 <a href="/">Home</a>
                 <a href="/create-post">Create Post</a>
                 <a href="/archive">Archive</a>
+                <a href="/profile">Profile</a>
             </nav>
         </div>
     </header>
@@ -284,10 +285,6 @@
             <!-- Reply Form -->
             <form class="reply-form" action="/submit-comment" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="post_id" value="{{.PostID}}">
-                <div class="form-group">
-                    <label class="form-label" for="name">Name</label>
-                    <input class="form-control" type="text" id="name" name="name" placeholder="Anonymous">
-                </div>
                 <div class="form-group">
                     <label class="form-label" for="comment">Comment</label>
                     <textarea class="form-control" id="comment" name="comment" placeholder="Write your comment here..." required></textarea>

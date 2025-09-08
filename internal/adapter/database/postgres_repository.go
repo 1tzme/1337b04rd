@@ -94,42 +94,83 @@ func (r *PostgresRepository) GetCommentsByPostID(ctx context.Context, postID str
 
 // CreateSession creates a new session in the database
 func (r *PostgresRepository) CreateSession(ctx context.Context, session *models.Session) error {
-	// Empty implementation
-	return nil
+	query := `INSERT INTO sessions (id, user_id, user_name, avatar, expires_at) VALUES ($1, $2, $3, $4, $5)`
+	_, err := r.db.ExecContext(ctx, query, session.ID, session.UserID, session.UserName, session.Avatar, session.ExpiresAt)
+	return err
 }
 
 // GetSession gets a session by ID from the database
 func (r *PostgresRepository) GetSession(ctx context.Context, id string) (*models.Session, error) {
-	// Empty implementation
-	return nil, nil
+	query := `SELECT id, user_id, user_name, avatar, expires_at FROM sessions WHERE id = $1`
+	row := r.db.QueryRowContext(ctx, query, id)
+	var session models.Session
+	err := row.Scan(&session.ID, &session.UserID, &session.UserName, &session.Avatar, &session.ExpiresAt)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &session, nil
 }
 
 // UpdateSession updates a session in the database
 func (r *PostgresRepository) UpdateSession(ctx context.Context, session *models.Session) error {
-	// Empty implementation
-	return nil
+	query := `UPDATE sessions SET user_id = $1, user_name = $2, avatar = $3, expires_at = $4 WHERE id = $5`
+	_, err := r.db.ExecContext(ctx, query, session.UserID, session.UserName, session.Avatar, session.ExpiresAt, session.ID)
+	return err
 }
 
 // DeleteSession deletes a session from the database
 func (r *PostgresRepository) DeleteSession(ctx context.Context, id string) error {
-	// Empty implementation
-	return nil
+	query := `DELETE FROM sessions WHERE id = $1`
+	_, err := r.db.ExecContext(ctx, query, id)
+	return err
 }
 
 // CreateUser creates a new user in the database
 func (r *PostgresRepository) CreateUser(ctx context.Context, user *models.User) error {
-	// Empty implementation
-	return nil
+	query := `INSERT INTO users (id, name, avatar) VALUES ($1, $2, $3)`
+	_, err := r.db.ExecContext(ctx, query, user.ID, user.Name, user.Avatar)
+	return err
 }
 
 // GetUser gets a user by ID from the database
 func (r *PostgresRepository) GetUser(ctx context.Context, id string) (*models.User, error) {
-	// Empty implementation
-	return nil, nil
+	query := `SELECT id, name, avatar FROM users WHERE id = $1`
+	row := r.db.QueryRowContext(ctx, query, id)
+	var user models.User
+	err := row.Scan(&user.ID, &user.Name, &user.Avatar)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	
+	// Get user's sessions
+	sessionsQuery := `SELECT id, user_id, user_name, avatar, expires_at FROM sessions WHERE user_id = $1`
+	rows, err := r.db.QueryContext(ctx, sessionsQuery, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	
+	for rows.Next() {
+		var session models.Session
+		err := rows.Scan(&session.ID, &session.UserID, &session.UserName, &session.Avatar, &session.ExpiresAt)
+		if err != nil {
+			return nil, err
+		}
+		user.Sessions = append(user.Sessions, session)
+	}
+	
+	return &user, nil
 }
 
 // UpdateUser updates a user in the database
 func (r *PostgresRepository) UpdateUser(ctx context.Context, user *models.User) error {
-	// Empty implementation
-	return nil
+	query := `UPDATE users SET name = $1, avatar = $2 WHERE id = $3`
+	_, err := r.db.ExecContext(ctx, query, user.Name, user.Avatar, user.ID)
+	return err
 }

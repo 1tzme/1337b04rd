@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	appctx "1337b04rd/internal/core/context"
 	"1337b04rd/internal/core/models"
 	ports "1337b04rd/internal/port"
 )
@@ -351,9 +352,8 @@ func (h *PostHandler) renderError(w http.ResponseWriter, message string, status 
 func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	
-	// Extract user data from the session context
-	// This assumes that the session middleware has already added user data to the context
-	userID, ok := ctx.Value("userID").(string)
+	// Extract user data from the session context using the context keys
+	userID, ok := ctx.Value(appctx.UserIDKey).(string)
 	if !ok || userID == "" {
 		// Redirect to login or handle unauthorized access
 		h.renderError(w, "User not authenticated", http.StatusUnauthorized)
@@ -361,8 +361,8 @@ func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
 	}
 	
 	// Get user profile data from context
-	userName, _ := ctx.Value("userName").(string)
-	avatarURL, _ := ctx.Value("userAvatar").(string)
+	userName, _ := ctx.Value(appctx.UserNameKey).(string)
+	avatarURL, _ := ctx.Value(appctx.UserAvatarKey).(string)
 	
 	// Get user's posts using the efficient method
 	userPosts, err := h.postService.GetPostsByUserID(ctx, userID)
@@ -401,7 +401,7 @@ func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
 		"UserName":      userName,
 		"AvatarURL":     avatarURL,
 		"JoinedDate":    time.Now().Add(-time.Duration(24*postsCount) * time.Hour).Format("Jan 02, 2006"), // Mock joined date
-		"SessionID":     ctx.Value("sessionID"),
+		"SessionID":     ctx.Value(appctx.SessionIDKey),
 		"PostsCount":    postsCount,
 		"CommentsCount": commentsCount,
 		"TotalImages":   imagesCount,

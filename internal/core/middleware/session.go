@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	appctx "1337b04rd/internal/core/context"
 	ports "1337b04rd/internal/port"
 )
 
@@ -120,10 +121,10 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 		
 		// Add user data to context
 		ctx := r.Context()
-		ctx = context.WithValue(ctx, "userID", userID)
-		ctx = context.WithValue(ctx, "userName", userName)
-		ctx = context.WithValue(ctx, "userAvatar", userAvatar)
-		ctx = context.WithValue(ctx, "sessionID", sessionID)
+		ctx = context.WithValue(ctx, appctx.UserIDKey, userID)
+		ctx = context.WithValue(ctx, appctx.UserNameKey, userName)
+		ctx = context.WithValue(ctx, appctx.UserAvatarKey, userAvatar)
+		ctx = context.WithValue(ctx, appctx.SessionIDKey, sessionID)
 		
 		// Continue with the updated context
 		next.ServeHTTP(w, r.WithContext(ctx))

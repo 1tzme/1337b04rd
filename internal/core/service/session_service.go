@@ -2,6 +2,10 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
 
 	"1337b04rd/internal/core/models"
 	"1337b04rd/internal/port"
@@ -23,24 +27,53 @@ func NewSessionService(repo port.Repository, userService port.UserService) *Sess
 
 // CreateSession creates a new session
 func (s *SessionService) CreateSession(ctx context.Context, userID string) (*models.Session, error) {
-	// Empty implementation
-	return nil, nil
+	// Get user data
+	user, err := s.userService.GetUser(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user for session: %w", err)
+	}
+	
+	// Create session with 30-day expiry
+	session := &models.Session{
+		ID:        fmt.Sprintf("session-%s", uuid.NewString()[:8]),
+		UserID:    user.ID,
+		UserName:  user.Name,
+		Avatar:    user.Avatar,
+		ExpiresAt: time.Now().Add(30 * 24 * time.Hour), // 30 days
+	}
+	
+	// Save session to database
+	err = s.repo.CreateSession(ctx, session)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create session in database: %w", err)
+	}
+	
+	return session, nil
 }
 
 // GetSession gets a session by ID
 func (s *SessionService) GetSession(ctx context.Context, id string) (*models.Session, error) {
-	// Empty implementation
-	return nil, nil
-}
-
-// ValidateSession validates a session and returns whether it's valid
-func (s *SessionService) ValidateSession(ctx context.Context, id string) (bool, *models.Session, error) {
-	// Empty implementation
-	return false, nil, nil
+	// Get session from database
+	session, err := s.repo.GetSession(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get session: %w", err)
+	}
+	
+	if session == nil {
+		return nil, nil
+	}
+	
+	// Check if session is expired
+	if time.Now().After(session.ExpiresAt) {
+		// Delete expired session
+		_ = s.repo.DeleteSession(ctx, id)
+		return nil, nil
+	}
+	
+	return session, nil
 }
 
 // DeleteSession deletes a session
 func (s *SessionService) DeleteSession(ctx context.Context, id string) error {
-	// TODO: Implement delete session logic
-	return nil
+	return s.repo.DeleteSession(ctx, id)
 }

@@ -14,6 +14,7 @@ type PostService interface {
 	GetPost(ctx context.Context, id string) (*models.Post, error)
 	GetActivePosts(ctx context.Context) ([]*models.Post, error)
 	GetAllPosts(ctx context.Context) ([]*models.Post, error)
+	GetPostsByUserID(ctx context.Context, userID string) ([]*models.Post, error)
 	ArchivePost(ctx context.Context, id string) error
 	DeletePost(ctx context.Context, id string) error
 }
@@ -23,6 +24,7 @@ type CommentService interface {
 	CreateComment(ctx context.Context, postID, replyToID, text string, image io.Reader, userID, userName, avatar string) (*models.Comment, error)
 	GetComment(ctx context.Context, id string) (*models.Comment, error)
 	GetCommentsByPostID(ctx context.Context, postID string) ([]*models.Comment, error)
+	GetCommentsByUserID(ctx context.Context, userID string) ([]*models.Comment, error)
 }
 
 // UserService defines the interface for user operations

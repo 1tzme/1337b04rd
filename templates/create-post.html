@@ -3,72 +3,183 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Post</title>
+    <meta name="referrer" content="no-referrer">
+    <title>1337b04rd | Create Post</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-color: #ecf0f1;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #bdc3c7;
+        }
+        
+        * {
             margin: 0;
             padding: 0;
-            background-color: #E6E9F5;
+            box-sizing: border-box;
         }
-
+        
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Roboto', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        /* Header Styles */
         header {
-            text-align: center;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
         }
-
-        main {
+        
+        .site-header {
             display: flex;
+            flex-direction: column;
+            align-items: center;
             justify-content: center;
+        }
+        
+        .site-title {
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        /* Navigation Styles */
+        nav {
+            margin: 0.5rem 0;
+        }
+        
+        nav a {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 3px;
+            margin: 0 0.25rem;
+            transition: background-color 0.2s;
+        }
+        
+        nav a:hover {
+            background-color: var(--accent-color);
+        }
+        
+        /* Form Styles */
+        .post-form {
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(44, 62, 80, 0.2);
+        }
+        
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: var(--accent-color);
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            padding: 1rem 0;
+            color: #777;
+            font-size: 0.8rem;
         }
     </style>
 </head>
 <body>
-<header>
-    <h1>Create a New Post</h1>
+    <header>
+        <div class="container site-header">
+            <h1 class="site-title">1337b04rd</h1>
+            <h2 class="page-title">Create a New Post</h2>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/archive">Archive</a>
+                <a href="/profile">Profile</a>
+            </nav>
+        </div>
+    </header>
 
-    <nav>
-        <!-- Navigation links -->
-        [<a href="catalog.html">Catalog</a>] |
-        [<a href="archive.html">Archive</a>]
-    </nav>
-    <br>
-</header>
-<main>
-    <form action="/submit-post" method="POST" enctype="multipart/form-data">
-        <table class="postForm">
-            <tbody>
-            <tr>
-                <td>Name</td>
-                <td>
-                    <input name="name" type="text" placeholder="Anonymous">
-                </td>
-            </tr>
-            <tr>
-                <td>Subject</td>
-                <td>
-                    <input name="subject" type="text">
-                </td>
-            </tr>
-            <tr>
-                <td>Comment</td>
-                <td>
-                    <textarea name="comment" cols="48" rows="4" placeholder="Write your post here..."></textarea>
-                </td>
-            </tr>
-            <tr>
-                <td>File</td>
-                <td>
-                    <input name="file" type="file">
-                </td>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <input type="submit" value="Post">
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </form>
-</main>
+    <main class="container">
+        <form class="post-form" action="/submit-post" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label" for="subject">Subject</label>
+                <input class="form-control" id="subject" name="subject" type="text" placeholder="Thread title" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="comment">Comment</label>
+                <textarea class="form-control" id="comment" name="comment" placeholder="Write your post here..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="file">Image (optional)</label>
+                <input class="form-control" id="file" name="file" type="file">
+            </div>
+            
+            <button class="btn" type="submit">Create Post</button>
+        </form>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2025 1337b04rd - A simple imageboard</p>
+    </footer>
 </body>
 </html>

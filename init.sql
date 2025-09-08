@@ -1,35 +1,43 @@
 -- Users table
 CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    username VARCHAR(64) UNIQUE NOT NULL,
-    email VARCHAR(128) UNIQUE NOT NULL,
-    password_hash VARCHAR(256) NOT NULL,
+    id VARCHAR(128) PRIMARY KEY,
+    name VARCHAR(128) NOT NULL,
+    avatar VARCHAR(256),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Posts table
 CREATE TABLE IF NOT EXISTS posts (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    id VARCHAR(128) PRIMARY KEY,
     title VARCHAR(256) NOT NULL,
-    content TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    text TEXT NOT NULL,
+    image_path VARCHAR(512),
+    user_id VARCHAR(128) NOT NULL,
+    user_name VARCHAR(128) NOT NULL,
+    avatar VARCHAR(256),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    archived_at TIMESTAMP
 );
 
 -- Comments table
 CREATE TABLE IF NOT EXISTS comments (
-    id SERIAL PRIMARY KEY,
-    post_id INTEGER REFERENCES posts(id) ON DELETE CASCADE,
-    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    content TEXT NOT NULL,
+    id VARCHAR(128) PRIMARY KEY,
+    post_id VARCHAR(128) NOT NULL,
+    reply_to_id VARCHAR(128),
+    text TEXT NOT NULL,
+    image_path VARCHAR(512),
+    user_id VARCHAR(128) NOT NULL,
+    user_name VARCHAR(128) NOT NULL,
+    avatar VARCHAR(256),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Sessions table
 CREATE TABLE IF NOT EXISTS sessions (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    session_token VARCHAR(256) UNIQUE NOT NULL,
+    id VARCHAR(128) PRIMARY KEY,
+    user_id VARCHAR(128) NOT NULL,
+    user_name VARCHAR(128) NOT NULL,
+    avatar VARCHAR(256),
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

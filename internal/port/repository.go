@@ -30,4 +30,6 @@ type Repository interface {
 	CreateUser(ctx context.Context, user *models.User) error
 	GetUser(ctx context.Context, id string) (*models.User, error)
 	UpdateUser(ctx context.Context, user *models.User) error
+	GetPostsByUserID(ctx context.Context, userID string) ([]*models.Post, error)
+	GetCommentsByUserID(ctx context.Context, userID string) ([]*models.Comment, error)
 }

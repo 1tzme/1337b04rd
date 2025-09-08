@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	appctx "1337b04rd/internal/core/context"
 	"1337b04rd/internal/core/models"
 	ports "1337b04rd/internal/port"
 )
@@ -345,6 +346,121 @@ func (h *PostHandler) renderError(w http.ResponseWriter, message string, status 
 		// If template rendering fails during error handling, fall back to simple text
 		http.Error(w, message, status)
 	}
+}
+
+// GetProfilePage handles GET requests to the user profile page
+func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	
+	// Extract user data from the session context using the context keys
+	userID, ok := ctx.Value(appctx.UserIDKey).(string)
+	if !ok || userID == "" {
+		// Redirect to login or handle unauthorized access
+		h.renderError(w, "User not authenticated", http.StatusUnauthorized)
+		return
+	}
+	
+	// Get user profile data from context
+	userName, _ := ctx.Value(appctx.UserNameKey).(string)
+	avatarURL, _ := ctx.Value(appctx.UserAvatarKey).(string)
+	
+	// Get user's posts using the efficient method
+	userPosts, err := h.postService.GetPostsByUserID(ctx, userID)
+	if err != nil {
+		h.renderError(w, "Failed to load user posts", http.StatusInternalServerError)
+		return
+	}
+	
+	// Get user's comments using the efficient method
+	userComments, err := h.commentService.GetCommentsByUserID(ctx, userID)
+	if err != nil {
+		h.renderError(w, "Failed to load user comments", http.StatusInternalServerError)
+		return
+	}
+	
+	// Calculate stats
+	postsCount := len(userPosts)
+	commentsCount := len(userComments)
+	
+	// Count images
+	imagesCount := 0
+	for _, post := range userPosts {
+		if post.ImagePath != "" {
+			imagesCount++
+		}
+	}
+	for _, comment := range userComments {
+		if comment.ImagePath != "" {
+			imagesCount++
+		}
+	}
+	
+	// Format data for the template
+	data := map[string]interface{}{
+		"UserID":        userID,
+		"UserName":      userName,
+		"AvatarURL":     avatarURL,
+		"JoinedDate":    time.Now().Add(-time.Duration(24*postsCount) * time.Hour).Format("Jan 02, 2006"), // Mock joined date
+		"SessionID":     ctx.Value(appctx.SessionIDKey),
+		"PostsCount":    postsCount,
+		"CommentsCount": commentsCount,
+		"TotalImages":   imagesCount,
+		"RecentPosts":   limitPosts(userPosts, 5),
+		"RecentComments": limitComments(userComments, 5),
+	}
+	
+	err = h.templates.ExecuteTemplate(w, "profile.html", data)
+	if err != nil {
+		h.renderError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+}
+
+// limitPosts returns a slice with at most n posts, sorted by creation time (newest first)
+func limitPosts(posts []*models.Post, n int) []*models.Post {
+	// Sort by creation time (newest first)
+	// This is a simple implementation; in a real app, you'd use a proper sorting algorithm
+	result := make([]*models.Post, len(posts))
+	copy(result, posts)
+	
+	// Simple bubble sort for demonstration
+	for i := 0; i < len(result); i++ {
+		for j := i + 1; j < len(result); j++ {
+			if result[i].CreatedAt.Before(result[j].CreatedAt) {
+				result[i], result[j] = result[j], result[i]
+			}
+		}
+	}
+	
+	// Limit to n posts
+	if len(result) > n {
+		result = result[:n]
+	}
+	
+	return result
+}
+
+// limitComments returns a slice with at most n comments, sorted by creation time (newest first)
+func limitComments(comments []*models.Comment, n int) []*models.Comment {
+	// Sort by creation time (newest first)
+	result := make([]*models.Comment, len(comments))
+	copy(result, comments)
+	
+	// Simple bubble sort for demonstration
+	for i := 0; i < len(result); i++ {
+		for j := i + 1; j < len(result); j++ {
+			if result[i].CreatedAt.Before(result[j].CreatedAt) {
+				result[i], result[j] = result[j], result[i]
+			}
+		}
+	}
+	
+	// Limit to n comments
+	if len(result) > n {
+		result = result[:n]
+	}
+	
+	return result
 }
 
 // convertToPostViewModel converts a post and its comments to a view model

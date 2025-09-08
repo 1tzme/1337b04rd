@@ -3,137 +3,306 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Post Page</title>
+    <meta name="referrer" content="no-referrer">
+    <title>1337b04rd | {{.Title}}</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-color: #ecf0f1;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #bdc3c7;
+        }
+        
+        * {
             margin: 0;
             padding: 0;
-            background-color: #E6E9F5;
+            box-sizing: border-box;
         }
-
+        
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Roboto', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        /* Header Styles */
         header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+        }
+        
+        .site-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .site-title {
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        /* Navigation Styles */
+        nav {
+            margin: 0.5rem 0;
+        }
+        
+        nav a {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 3px;
+            margin: 0 0.25rem;
+            transition: background-color 0.2s;
+        }
+        
+        nav a:hover {
+            background-color: var(--accent-color);
+        }
+        
+        /* Post and Comment Styles */
+        .post, .comment {
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        
+        .post-header, .comment-header {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: rgba(0,0,0,0.03);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+        }
+        
+        .user-name {
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        .post-date, .comment-date, .post-id, .comment-id {
+            font-size: 0.8rem;
+            color: #777;
+            margin-left: auto;
+        }
+        
+        .post-content, .comment-content {
+            display: flex;
+            padding: 1rem;
+        }
+        
+        .post-image {
+            max-width: 300px;
+            margin-right: 1rem;
+        }
+        
+        .post-image img, .comment-image img {
+            max-width: 100%;
+            border-radius: 3px;
+        }
+        
+        .comment-image {
+            max-width: 100px;
+            margin-right: 1rem;
+        }
+        
+        .text-content {
+            flex-grow: 1;
+        }
+        
+        .post-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .post-text, .comment-text {
+            white-space: pre-wrap;
+        }
+        
+        /* Comments Section */
+        .comments-section {
+            margin-top: 2rem;
+        }
+        
+        .comments-title {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .comment-list {
+            list-style-type: none;
+        }
+        
+        /* Reply Form */
+        .reply-form {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+        }
+        
+        textarea.form-control {
+            min-height: 100px;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: var(--accent-color);
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 2rem;
             text-align: center;
-        }
-
-        main {
-            margin: 10px;
-        }
-
-        .post .header {
-            display: flex;
-            align-items: center;
-        }
-
-        .post .content {
-            margin-top: 20px;
-            display: flex;
-        }
-
-        .post .content img {
-            width: 300px;
-        }
-
-        .text {
-
-        }
-
-        .comment .header {
-            display: flex;
-            align-items: center;
-        }
-
-        .comment .content {
-            margin-top: 10px;
-            display: flex;
+            padding: 1rem 0;
+            color: #777;
+            font-size: 0.8rem;
         }
     </style>
 </head>
 <body>
-<header>
-    <h1>Thread Title</h1>
-</header>
-<main>
-    <!-- Main Post -->
-    <div class="post">
-        <div class="header">
-<!--            <img src="{{.UserAvatar}}" alt="no pic" width="30px" height="30px">-->
-            <img src="https://rickandmortyapi.com/api/character/avatar/1.jpeg" alt="no pic" width="50px" height="50px">
-            <b>{{.UserName}}</b>
-            {{.DataTime}}
-            {{.PostID}}
+    <header>
+        <div class="container site-header">
+            <h1 class="site-title">1337b04rd</h1>
+            <h2 class="page-title">Thread</h2>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/create-post">Create Post</a>
+                <a href="/archive">Archive</a>
+            </nav>
         </div>
-        <div class="content">
-            <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic">
-            </a>
-            <div class="text">
-                <h3>{{.Title}}</h3>
-                {{.Content}}
-            </div>
-        </div>
+    </header>
 
-    </div>
-    <!-- Comments Section -->
-    <div class="comments">
-        <h2>Comments</h2>
-    <ul class="comment-list">
-        {{range .Comments}}
-        <li class="comment">
-            <div class="header">
-                <!--            <img src="{{.UserAvatar}}" alt="no pic" width="30px" height="30px">-->
-                <img src="{{.AvaterLink}}" alt="no pic" width="50px" height="50px">
-                <b>{{.UserName}}</b>
-                {{.DataTime}}
-                {{.CommentID}}
+    <main class="container">
+        <!-- Main Post -->
+        <article class="post">
+            <div class="post-header">
+                <img class="avatar" src="{{if .UserAvatar}}{{.UserAvatar}}{{else}}https://rickandmortyapi.com/api/character/avatar/1.jpeg{{end}}" alt="User Avatar">
+                <span class="user-name">{{if .UserName}}{{.UserName}}{{else}}Anonymous{{end}}</span>
+                <span class="post-date">{{.DataTime}}</span>
+                <span class="post-id">#{{.PostID}}</span>
             </div>
-            <div class="content">
-                <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic"  width="100px" height="100px">
-                </a>
-                <div class="text">
-                    {{.Content}}
+            <div class="post-content">
+                {{if .ImageLink}}
+                <div class="post-image">
+                    <a href="{{.ImageLink}}" target="_blank">
+                        <img src="{{.ImageLink}}" alt="Post Image">
+                    </a>
+                </div>
+                {{end}}
+                <div class="text-content">
+                    <h3 class="post-title">{{.Title}}</h3>
+                    <div class="post-text">{{.Content}}</div>
                 </div>
             </div>
-        </li>
-        {{end}}
-        <li class="comment">
-            <div class="header">
-                <!--            <img src="{{.UserAvatar}}" alt="no pic" width="30px" height="30px">-->
-                <img src="https://rickandmortyapi.com/api/character/avatar/1.jpeg" alt="no pic" width="50px" height="50px">
-                <b>{{.UserName}}</b>
-                {{.DataTime}}
-                {{.PostID}}
-            </div>
-            <div class="content">
-                <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic"  width="100px" height="100px">
-                </a>
-                <div class="text">
-                    {{.Content}}
+        </article>
+
+        <!-- Comments Section -->
+        <section class="comments-section">
+            <h2 class="comments-title">Comments</h2>
+            <ul class="comment-list">
+                {{range .Comments}}
+                <li class="comment">
+                    <div class="comment-header">
+                        <img class="avatar" src="{{if .AvaterLink}}{{.AvaterLink}}{{else}}https://rickandmortyapi.com/api/character/avatar/1.jpeg{{end}}" alt="User Avatar">
+                        <span class="user-name">{{if .UserName}}{{.UserName}}{{else}}Anonymous{{end}}</span>
+                        <span class="comment-date">{{.DataTime}}</span>
+                        <span class="comment-id">#{{.CommentID}}</span>
+                    </div>
+                    <div class="comment-content">
+                        {{if .ImageLink}}
+                        <div class="comment-image">
+                            <a href="{{.ImageLink}}" target="_blank">
+                                <img src="{{.ImageLink}}" alt="Comment Image">
+                            </a>
+                        </div>
+                        {{end}}
+                        <div class="text-content">
+                            <div class="comment-text">{{.Content}}</div>
+                        </div>
+                    </div>
+                </li>
+                {{end}}
+            </ul>
+            
+            <!-- Reply Form -->
+            <form class="reply-form" action="/submit-comment" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="post_id" value="{{.PostID}}">
+                <div class="form-group">
+                    <label class="form-label" for="name">Name</label>
+                    <input class="form-control" type="text" id="name" name="name" placeholder="Anonymous">
                 </div>
-            </div>
-        </li>
-    </ul>
-        <!-- Comment Example -->
+                <div class="form-group">
+                    <label class="form-label" for="comment">Comment</label>
+                    <textarea class="form-control" id="comment" name="comment" placeholder="Write your comment here..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="file">Image (optional)</label>
+                    <input class="form-control" type="file" id="file" name="file">
+                </div>
+                <button class="btn" type="submit">Submit Comment</button>
+            </form>
+        </section>
+    </main>
 
-    </div>
-
-    <!-- Add a Comment Section -->
-    <div class="add-comment">
-        <h3>Add a Comment</h3>
-        <form action="/submit-comment" method="POST">
-            <textarea name="comment" placeholder="Write your comment here..."></textarea>
-            <tr>
-                <td>File</td>
-                <td>
-                    <input name="file" type="file">
-                </td>
-            </tr>
-            <br>
-            <input type="submit" value="Submit">
-        </form>
-    </div>
-</main>
+    <footer class="container">
+        <p>&copy; 2025 1337b04rd - A simple imageboard</p>
+    </footer>
 </body>
 </html>

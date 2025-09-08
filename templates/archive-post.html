@@ -1,50 +1,316 @@
-<!-- templates/archive-post.html -->
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>{{.Post.Title}} (Archived)</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>1337b04rd | {{.Post.Title}} (Archived)</title>
     <style>
-        .comment {
-            border: 1px solid #ccc;
-            padding: 10px;
-            margin: 10px 0;
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-color: #ecf0f1;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-color: #bdc3c7;
         }
-        .comment img.avatar {
-            width: 50px;
-            vertical-align: middle;
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .comment-content {
+        
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Roboto', Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 95%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            margin-bottom: 1rem;
+        }
+        
+        .site-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .site-title {
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        /* Navigation Styles */
+        nav {
+            margin: 0.5rem 0;
+        }
+        
+        nav a {
             display: inline-block;
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 3px;
+            margin: 0 0.25rem;
+            transition: background-color 0.2s;
+        }
+        
+        nav a:hover {
+            background-color: var(--accent-color);
+        }
+        
+        .back-link {
+            margin-bottom: 1rem;
+            display: inline-block;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+        
+        /* Post and Comment Styles */
+        .post, .comment {
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        
+        .post-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(0,0,0,0.02);
+        }
+        
+        .post-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+        
+        .post-meta {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        .post-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .post-text {
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+        }
+        
+        .post-image {
+            max-width: 500px;
+            margin-top: 1rem;
+        }
+        
+        .post-image img {
+            max-width: 100%;
+            border-radius: 3px;
+        }
+        
+        /* Comments Section */
+        .comments-section {
+            margin-top: 2rem;
+        }
+        
+        .comments-title {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .comment {
+            background-color: var(--card-color);
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 0.75rem;
+        }
+        
+        .comment-meta {
+            flex-grow: 1;
+        }
+        
+        .comment-id {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .reply-to {
+            font-style: italic;
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 0.25rem;
+        }
+        
+        .comment-content {
+            display: flex;
+        }
+        
+        .comment-image {
+            margin-right: 1rem;
+            max-width: 100px;
+        }
+        
+        .comment-image img {
+            max-width: 100%;
+            border-radius: 3px;
+        }
+        
+        .comment-text {
+            flex-grow: 1;
+            white-space: pre-wrap;
+        }
+        
+        .no-comments {
+            font-style: italic;
+            color: #777;
+            text-align: center;
+            padding: 1rem;
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            padding: 1rem 0;
+            color: #777;
+            font-size: 0.8rem;
+        }
+        
+        /* Archive Badge */
+        .archive-badge {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
             vertical-align: middle;
-            margin-left: 10px;
         }
     </style>
 </head>
 <body>
-<a href="/archive">Back to Archive</a>
-<h1>{{.Post.Title}} (Archived)</h1>
-<p>{{.Post.Content}}</p>
-{{if .Post.ImageURL}}
-<img src="{{.Post.ImageURL}}" alt="Post Image">
-{{end}}
-<p>Post ID: {{.Post.ID}}</p>
-<h2>Comments</h2>
-<div class="comments">
-    {{range .Comments}}
-    <div class="comment">
-        <img class="avatar" src="{{.AvatarURL}}" alt="User Avatar">
-        <div class="comment-content">
-            <p><strong>Comment ID:</strong> {{.ID}}</p>
-            {{if .ReplyToID}}
-            <p><em>Reply to ID: {{.ReplyToID}}</em></p>
-            {{end}}
-            <p>{{.Content}}</p>
+    <header>
+        <div class="container site-header">
+            <h1 class="site-title">1337b04rd</h1>
+            <h2 class="page-title">Archived Thread</h2>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/create-post">Create Post</a>
+                <a href="/archive">Archive</a>
+            </nav>
         </div>
-    </div>
-    {{else}}
-    <p>No comments available.</p>
-    {{end}}
-</div>
-<!-- Comment form is omitted since adding new comments is not allowed -->
+    </header>
+
+    <main class="container">
+        <a href="/archive" class="back-link">← Back to Archive</a>
+        
+        <!-- Main Post -->
+        <article class="post">
+            <div class="post-header">
+                <h3 class="post-title">
+                    {{.Post.Title}}
+                    <span class="archive-badge">Archived</span>
+                </h3>
+                <div class="post-meta">
+                    <span>Post ID: #{{.Post.ID}}</span>
+                </div>
+            </div>
+            <div class="post-content">
+                <div class="post-text">{{.Post.Content}}</div>
+                {{if .Post.ImageURL}}
+                <div class="post-image">
+                    <img src="{{.Post.ImageURL}}" alt="Post Image">
+                </div>
+                {{end}}
+            </div>
+        </article>
+
+        <!-- Comments Section -->
+        <section class="comments-section">
+            <h2 class="comments-title">Comments</h2>
+            
+            {{if .Comments}}
+            <div class="comments-list">
+                {{range .Comments}}
+                <div class="comment">
+                    <div class="comment-header">
+                        <img class="comment-avatar" src="{{.AvatarURL}}" alt="User Avatar">
+                        <div class="comment-meta">
+                            <div class="comment-id">#{{.ID}}</div>
+                            {{if .ReplyToID}}
+                            <div class="reply-to">Reply to: #{{.ReplyToID}}</div>
+                            {{end}}
+                        </div>
+                    </div>
+                    <div class="comment-content">
+                        {{if .ImageURL}}
+                        <div class="comment-image">
+                            <img src="{{.ImageURL}}" alt="Comment Image">
+                        </div>
+                        {{end}}
+                        <div class="comment-text">{{.Content}}</div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <p class="no-comments">No comments available.</p>
+            {{end}}
+        </section>
+    </main>
+
+    <footer class="container">
+        <p>&copy; 2025 1337b04rd - A simple imageboard</p>
+    </footer>
 </body>
 </html>

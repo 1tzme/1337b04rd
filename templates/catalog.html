@@ -80,6 +80,26 @@
             background-color: var(--accent-color);
         }
         
+        /* Error Styles */
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        .no-posts {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
         /* Posts Grid */
         .posts-grid {
             display: grid;
@@ -147,7 +167,6 @@
             <h1 class="site-title">1337b04rd</h1>
             <h2 class="page-title">Catalog</h2>
             <nav>
-                <a href="/">Home</a>
                 <a href="/create-post">Create Post</a>
                 <a href="/archive">Archive</a>
                 <a href="/profile">Profile</a>
@@ -156,8 +175,13 @@
     </header>
 
     <main class="container">
+        {{if .Error}}
+        <div class="error-message">{{.Error}}</div>
+        {{end}}
+        
         <div class="posts-grid">
-            {{range .}}
+            {{if .Posts}}
+            {{range .Posts}}
             <div class="post-card">
                 <a href="/post/{{.ID}}">
                     <img src="{{if .ImageLink}}{{.ImageLink}}{{else}}/static/img/default-image.svg{{end}}" alt="{{.Title}}">
@@ -169,6 +193,9 @@
                     </div>
                 </a>
             </div>
+            {{end}}
+            {{else}}
+            <p class="no-posts">No posts available. {{if not .Error}}Be the first to <a href="/create-post">create one</a>!{{end}}</p>
             {{end}}
         </div>
     </main>

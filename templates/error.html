@@ -38,13 +38,6 @@
             padding: 1rem;
         }
         
-        /* Header Styles */
-        header {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 1rem 0;
-        }
-        
         .site-header {
             display: flex;
             flex-direction: column;
@@ -114,44 +107,19 @@
         .btn:hover {
             background-color: var(--accent-color);
         }
-        
-        /* Footer */
-        footer {
-            margin-top: auto;
-            text-align: center;
-            padding: 1rem 0;
-            color: #777;
-            font-size: 0.8rem;
-        }
     </style>
 </head>
 <body>
-    <header>
-        <div class="container site-header">
-            <h1 class="site-title">1337b04rd</h1>
-            <nav style="margin-top: 0.5rem;">
-                <a href="/">Home</a>
-                <a href="/create-post">Create Post</a>
-                <a href="/archive">Archive</a>
-                <a href="/profile">Profile</a>
-            </nav>
-        </div>
-    </header>
-
     <main class="error-container container">
         <div class="error-card">
             <div class="error-code">{{.Code}}</div>
             <h2 class="error-title">Error {{.Code}}</h2>
             <p class="error-message">{{.Message}}</p>
             <div class="error-actions">
-                <a href="javascript:history.back()" class="btn">Go Back</a>
-                <a href="/" class="btn">Return Home</a>
+                <a href="javascript:history.back()" class="btn">Go </a>
+                <a href="/" class="btn">Back</a>
             </div>
         </div>
     </main>
-
-    <footer class="container">
-        <p>&copy; 2025 1337b04rd - A simple imageboard</p>
-    </footer>
 </body>
 </html>

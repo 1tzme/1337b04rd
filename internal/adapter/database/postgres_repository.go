@@ -4,6 +4,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"1337b04rd/internal/core/models"
 )
@@ -64,7 +65,9 @@ func (r *PostgresRepository) GetPosts(ctx context.Context, archived bool) ([]*mo
 
 // ArchivePost archives a post in the database
 func (r *PostgresRepository) ArchivePost(ctx context.Context, id string) error {
-	return nil
+	query := `UPDATE posts SET archived_at = $1 WHERE id = $2`
+	_, err := r.db.ExecContext(ctx, query, time.Now(), id)
+	return err
 }
 
 // DeletePost deletes a post from the database
@@ -76,20 +79,49 @@ func (r *PostgresRepository) DeletePost(ctx context.Context, id string) error {
 
 // CreateComment creates a new comment in the database
 func (r *PostgresRepository) CreateComment(ctx context.Context, comment *models.Comment) error {
-	// Empty implementation
-	return nil
+	query := `INSERT INTO comments (id, post_id, reply_to_id, text, image_path, user_id, user_name, avatar, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`
+	_, err := r.db.ExecContext(ctx, query, comment.ID, comment.PostID, comment.ReplyToID, comment.Text, comment.ImagePath, comment.UserID, comment.UserName, comment.Avatar, comment.CreatedAt)
+	return err
 }
 
 // GetComment gets a comment by ID from the database
 func (r *PostgresRepository) GetComment(ctx context.Context, id string) (*models.Comment, error) {
-	// Empty implementation
-	return nil, nil
+	query := `SELECT id, post_id, reply_to_id, text, image_path, user_id, user_name, avatar, created_at FROM comments WHERE id = $1`
+	row := r.db.QueryRowContext(ctx, query, id)
+
+	var comment models.Comment
+
+	err := row.Scan(&comment.ID, &comment.PostID, &comment.ReplyToID, &comment.Text, &comment.ImagePath, &comment.UserID, &comment.UserName, &comment.Avatar, &comment.CreatedAt)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &comment, nil
 }
 
 // GetCommentsByPostID gets all comments for a post from the database
 func (r *PostgresRepository) GetCommentsByPostID(ctx context.Context, postID string) ([]*models.Comment, error) {
-	// Empty implementation
-	return nil, nil
+	query := `SELECT id, post_id, reply_to_id, text, image_path, user_id, user_name, avatar, created_at FROM comments WHERE post_id = $1 ORDER BY created_at ASC`
+	rows, err := r.db.QueryContext(ctx, query, postID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var comments []*models.Comment
+	for rows.Next() {
+		var comment models.Comment
+		err := rows.Scan(&comment.ID, &comment.PostID, &comment.ReplyToID, &comment.Text, &comment.Text, &comment.ImagePath, &comment.UserID, &comment.UserName, &comment.Avatar, &comment.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+
+		comments = append(comments, &comment)
+	}
+	return comments, nil
 }
 
 // CreateSession creates a new session in the database

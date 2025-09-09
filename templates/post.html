@@ -80,6 +80,24 @@
             background-color: var(--accent-color);
         }
         
+        /* Error Styles */
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        .form-error {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+        
         /* Post and Comment Styles */
         .post, .comment {
             background-color: var(--card-color);
@@ -231,6 +249,11 @@
     </header>
 
     <main class="container">
+        <!-- Global Error Message -->
+        {{if .Error}}
+        <div class="error-message">{{.Error}}</div>
+        {{end}}
+        
         <!-- Main Post -->
         <article class="post">
             <div class="post-header">
@@ -257,6 +280,10 @@
         <!-- Comments Section -->
         <section class="comments-section">
             <h2 class="comments-title">Comments</h2>
+            
+            {{if .CommentsError}}
+            <div class="error-message">{{.CommentsError}}</div>
+            {{else}}
             <ul class="comment-list">
                 {{range .Comments}}
                 <li class="comment">
@@ -281,17 +308,27 @@
                 </li>
                 {{end}}
             </ul>
+            {{end}}
             
             <!-- Reply Form -->
+            {{if .commentError}}
+            <div class="error-message">{{.commentError}}</div>
+            {{end}}
+            
             <form class="reply-form" action="/submit-comment" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="post_id" value="{{.PostID}}">
                 <div class="form-group">
                     <label class="form-label" for="comment">Comment</label>
-                    <textarea class="form-control" id="comment" name="comment" placeholder="Write your comment here..." required></textarea>
+                    <textarea class="form-control" id="comment" name="comment" placeholder="Write your comment here..." required>{{if .CommentDraft}}{{.CommentDraft}}{{end}}</textarea>
+                    {{if .commentError}}<span class="form-error">{{.commentError}}</span>{{end}}
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="file">Image (optional)</label>
                     <input class="form-control" type="file" id="file" name="file">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="author">Name (optional)</label>
+                    <input class="form-control" type="text" id="author" name="author" value="{{if .AuthorDraft}}{{.AuthorDraft}}{{end}}" placeholder="Anonymous">
                 </div>
                 <button class="btn" type="submit">Submit Comment</button>
             </form>

@@ -236,6 +236,16 @@
             margin-left: 0.5rem;
             vertical-align: middle;
         }
+        
+        /* Error Styles */
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 3px;
+        }
     </style>
 </head>
 <body>
@@ -246,7 +256,6 @@
             <nav>
                 <a href="/">Home</a>
                 <a href="/create-post">Create Post</a>
-                <a href="/archive">Archive</a>
                 <a href="/profile">Profile</a>
             </nav>
         </div>
@@ -255,6 +264,11 @@
     <main class="container">
         <a href="/archive" class="back-link">← Back to Archive</a>
         
+        {{if .Error}}
+        <div class="error-message">{{.Error}}</div>
+        {{end}}
+        
+        {{if .Post}}
         <!-- Main Post -->
         <article class="post">
             <div class="post-header">
@@ -275,10 +289,16 @@
                 {{end}}
             </div>
         </article>
+        {{end}}
 
+        {{if .Post}}
         <!-- Comments Section -->
         <section class="comments-section">
             <h2 class="comments-title">Comments</h2>
+            
+            {{if .CommentError}}
+            <div class="error-message">{{.CommentError}}</div>
+            {{end}}
             
             {{if .Comments}}
             <div class="comments-list">
@@ -308,6 +328,7 @@
             <p class="no-comments">No comments available.</p>
             {{end}}
         </section>
+        {{end}}
     </main>
 
     <footer class="container">

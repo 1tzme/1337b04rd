@@ -198,6 +198,16 @@
             color: #777;
             font-size: 0.8rem;
         }
+        
+        /* Error Styles */
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 3px;
+        }
     </style>
 </head>
 <body>
@@ -209,12 +219,15 @@
                 <a href="/">Home</a>
                 <a href="/create-post">Create Post</a>
                 <a href="/archive">Archive</a>
-                <a href="/profile" class="active">Profile</a>
             </nav>
         </div>
     </header>
 
     <main class="container">
+        {{if .Error}}
+        <div class="error-message">{{.Error}}</div>
+        {{end}}
+        
         <!-- Profile Card -->
         <section class="profile-card">
             <div class="profile-header">

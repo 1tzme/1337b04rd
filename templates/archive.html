@@ -80,6 +80,26 @@
             background-color: var(--accent-color);
         }
         
+        /* Error Styles */
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        .no-archives {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--card-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        
         /* Archive List */
         .archive-list {
             background-color: var(--card-color);
@@ -148,6 +168,11 @@
     </header>
 
     <main class="container">
+        {{if .Error}}
+        <div class="error-message">{{.Error}}</div>
+        {{end}}
+        
+        {{if .Posts}}
         <div class="archive-list">
             <table class="archive-table">
                 <thead>
@@ -155,19 +180,30 @@
                         <th>Date</th>
                         <th>Title</th>
                         <th>Comments</th>
+                        <th>Archived On</th>
                     </tr>
                 </thead>
                 <tbody id="archiveTableBody">
-                    {{range .}}
+                    {{range .Posts}}
                     <tr>
-                        <td>{{.CreatedAt}}</td>
-                        <td><a href="/archive/post/{{.ID}}">{{.Title}}</a></td>
-                        <td>{{.CommentsCount}}</td>
+                        <td>{{.CreatedAt | formatDate}}</td>
+                        <td><a href="/archived-post/{{.ID}}">{{.Title}}</a></td>
+                        <td>{{if .Comments}}{{len .Comments}}{{else}}0{{end}}</td>
+                        <td>{{.ArchivedAt | formatDate}}</td>
                     </tr>
                     {{end}}
                 </tbody>
             </table>
         </div>
+        {{else}}
+        {{if not .Error}}
+        <div class="no-archives">
+            <h3>No archived posts found</h3>
+            <p>There are no archived posts yet. Active posts will be moved to the archive over time.</p>
+            <p><a href="/">Browse active posts</a> or <a href="/create-post">create a new post</a>.</p>
+        </div>
+        {{end}}
+        {{end}}
     </main>
 
     <footer class="container">

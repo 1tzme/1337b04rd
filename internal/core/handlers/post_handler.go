@@ -518,6 +518,96 @@ func (h *PostHandler) renderTemplateWithError(w http.ResponseWriter, templateNam
 	}
 }
 
+// HandleArchivePost handles requests to archive a post
+func (h *PostHandler) HandleArchivePost(w http.ResponseWriter, r *http.Request) {
+	// Only allow POST method for archiving
+	if r.Method != http.MethodPost {
+		if isAJAXRequest(r) {
+			h.handleJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		} else {
+			h.renderError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		}
+		return
+	}
+
+	// Extract post ID from URL path
+	id := strings.TrimPrefix(r.URL.Path, "/archive/")
+	if id == "" {
+		if isAJAXRequest(r) {
+			h.handleJSONError(w, "Post ID is required", http.StatusBadRequest)
+		} else {
+			h.renderError(w, "Post ID is required", http.StatusBadRequest)
+		}
+		return
+	}
+
+	ctx := r.Context()
+
+	// Archive the post
+	if err := h.postService.ArchivePost(ctx, id); err != nil {
+		if isAJAXRequest(r) {
+			h.handleJSONError(w, "Failed to archive post: "+err.Error(), http.StatusInternalServerError)
+		} else {
+			h.renderError(w, "Failed to archive post: "+err.Error(), http.StatusInternalServerError)
+		}
+		return
+	}
+
+	// Respond based on request type
+	if isAJAXRequest(r) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"success": "Post archived successfully"})
+	} else {
+		// Redirect to archive page
+		http.Redirect(w, r, "/archive", http.StatusSeeOther)
+	}
+}
+
+// HandleDeletePost handles requests to delete a post
+func (h *PostHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request) {
+	// Only allow POST method for deletion
+	if r.Method != http.MethodPost {
+		if isAJAXRequest(r) {
+			h.handleJSONError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		} else {
+			h.renderError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		}
+		return
+	}
+
+	// Extract post ID from URL path
+	id := strings.TrimPrefix(r.URL.Path, "/delete/")
+	if id == "" {
+		if isAJAXRequest(r) {
+			h.handleJSONError(w, "Post ID is required", http.StatusBadRequest)
+		} else {
+			h.renderError(w, "Post ID is required", http.StatusBadRequest)
+		}
+		return
+	}
+
+	ctx := r.Context()
+
+	// Delete the post
+	if err := h.postService.DeletePost(ctx, id); err != nil {
+		if isAJAXRequest(r) {
+			h.handleJSONError(w, "Failed to delete post: "+err.Error(), http.StatusInternalServerError)
+		} else {
+			h.renderError(w, "Failed to delete post: "+err.Error(), http.StatusInternalServerError)
+		}
+		return
+	}
+
+	// Respond based on request type
+	if isAJAXRequest(r) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"success": "Post deleted successfully"})
+	} else {
+		// Redirect to home page
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+	}
+}
+
 // isAJAXRequest checks if the request is an AJAX request
 func isAJAXRequest(r *http.Request) bool {
 	return r.Header.Get("X-Requested-With") == "XMLHttpRequest"

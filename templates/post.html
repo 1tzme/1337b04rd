@@ -91,6 +91,42 @@
             font-weight: 500;
         }
         
+        /* Post Action Styles */
+        .post-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .inline-form {
+            display: inline;
+        }
+        
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .archive-btn {
+            background-color: #3498db;
+        }
+        
+        .delete-btn {
+            background-color: var(--accent-color);
+        }
+        
+        .archive-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        
         .form-error {
             color: var(--accent-color);
             font-size: 0.9rem;
@@ -261,6 +297,14 @@
                 <span class="user-name">{{if .UserName}}{{.UserName}}{{else}}Anonymous{{end}}</span>
                 <span class="post-date">{{.DataTime}}</span>
                 <span class="post-id">#{{.PostID}}</span>
+                <div class="post-actions">
+                    <form method="POST" action="/archive/{{.PostID}}" class="inline-form">
+                        <button type="submit" class="action-btn archive-btn">Archive</button>
+                    </form>
+                    <form method="POST" action="/delete/{{.PostID}}" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this post? This action cannot be undone.');">
+                        <button type="submit" class="action-btn delete-btn">Delete</button>
+                    </form>
+                </div>
             </div>
             <div class="post-content">
                 {{if .ImageLink}}

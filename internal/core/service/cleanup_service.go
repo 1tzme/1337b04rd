@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"log/slog"
 	"time"
 
 	"1337b04rd/internal/port"
@@ -9,9 +11,12 @@ import (
 
 // CleanupService implements the ports.CleanupService interface
 type CleanupService struct {
-	repo        port.Repository
-	postService port.PostService
-	quitChan    chan struct{}
+	repo           port.Repository
+	postService    port.PostService
+	commentService *CommentService
+	quitChan       chan struct{}
+	ticker         *time.Ticker
+	running        bool
 }
 
 // NewCleanupService creates a new CleanupService
@@ -25,16 +30,116 @@ func NewCleanupService(repo port.Repository, postService port.PostService) *Clea
 
 // Start starts the cleanup service
 func (s *CleanupService) Start(ctx context.Context) {
-	// Empty implementation
+	s.running = true
+	s.ticker = time.NewTicker(1 * time.Minute)
+
+	for {
+		select {
+		case <-ctx.Done():
+			slog.Info("Cleaup service stopped due to context cancellation")
+			s.cleanup()
+			return
+		case <-s.quitChan:
+			slog.Info("Cleanup service stopped")
+			s.cleanup()
+			return
+		case currentTime := <-s.ticker.C:
+			if err := s.CheckForArchiving(ctx, currentTime); err != nil {
+				slog.Error("Error during cleaup check", slog.String("error", err.Error()))
+			}
+		}
+	}
 }
 
 // Stop stops the cleanup service
 func (s *CleanupService) Stop() {
-	// Empty implementation
+	if !s.running {
+		return
+	}
+
+	slog.Info("Stopping cleanup service")
+	close(s.quitChan)
 }
 
 // CheckForArchiving checks posts for archiving based on rules
 func (s *CleanupService) CheckForArchiving(ctx context.Context, currentTime time.Time) error {
-	// Empty implementation
+	slog.Info("Running cleanup check", slog.Time("currentTime", currentTime))
+
+	posts, err := s.postService.GetActivePosts(ctx)
+	if err != nil {
+		slog.Error("Failed to get active posts", slog.String("error", err.Error()))
+		return fmt.Errorf("failed to get active posts: %w", err)
+	}
+
+	archivedPostsCount := 0
+
+	for _, post := range posts {
+		shouldArchive, err := s.shouldArchivePost(ctx, post.ID, post.CreatedAt, currentTime)
+		if err != nil {
+			slog.Error("Failed to check if post should be archived", slog.String("postID", post.ID), slog.String("error", err.Error()))
+			continue
+		}
+
+		if shouldArchive {
+			err := s.postService.ArchivePost(ctx, post.ID)
+			if err != nil {
+				slog.Error("Failed to archive post", slog.String("postID", post.ID), slog.String("error", err.Error()))
+				continue
+			}
+			archivedPostsCount++
+			slog.Info("Post archived", slog.String("postID", post.ID))
+		}
+	}
+
+	slog.Info("Cleanup completed", slog.Int("archivedPosts", archivedPostsCount))
 	return nil
+}
+
+func (s *CleanupService) shouldArchivePost(ctx context.Context, postID string, postCreatedAt time.Time, currentTime time.Time) (bool, error) {
+	var lastCommentTime time.Time
+	var hasComments bool
+
+	if s.commentService != nil {
+		comments, err := s.commentService.GetCommentsByPostID(ctx, postID)
+		if err != nil {
+			slog.Error("Failed to get comments for post archive check", slog.String("postID", postID), slog.String("error", err.Error()))
+			return false, err
+		}
+		hasComments := false
+		if len(comments) > 0 {
+			hasComments = true
+		}
+
+		if hasComments {
+			lastCommentTime = comments[0].CreatedAt
+			for _, comment := range comments {
+				if comment.CreatedAt.After(lastCommentTime) {
+					lastCommentTime = comment.CreatedAt
+				}
+			}
+		}
+	}
+
+	if !hasComments {
+		tenMinAgo := currentTime.Add(10 * time.Minute)
+		if postCreatedAt.Before(tenMinAgo) {
+			slog.Debug("Post shoud be archived", slog.String("postID", postID), slog.Time("postCreatedAt", postCreatedAt))
+			return true, nil
+		}
+	} else {
+		fifteenMinAgo := currentTime.Add(15 * time.Minute)
+		if lastCommentTime.Before(fifteenMinAgo) {
+			slog.Debug("Post should be archived", slog.String("postID", postID), slog.Time("lastComment", lastCommentTime))
+			return true, nil
+		}
+	}
+
+	return false, nil
+}
+
+func (s *CleanupService) cleanup() {
+	if s.ticker != nil {
+		s.ticker.Stop()
+	}
+	s.running = false
 }

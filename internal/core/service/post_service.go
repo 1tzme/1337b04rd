@@ -45,7 +45,7 @@ func (s *PostService) CreatePost(ctx context.Context, title, text string, image 
 			return nil, fmt.Errorf("failed to upload image: %w", err)
 		}
 		imagePath = uploadedPath
-		slog.Debug("Post image uploaded successfully", slog.String("postID", postID), slog.String("imagePath", imagePath))
+		slog.Info("Post image uploaded successfully", slog.String("postID", postID), slog.String("imagePath", imagePath))
 	}
 
 	post := &models.Post{
@@ -76,7 +76,7 @@ func (s *PostService) CreatePost(ctx context.Context, title, text string, image 
 
 // GetPost gets a post by ID
 func (s *PostService) GetPost(ctx context.Context, id string) (*models.Post, error) {
-	slog.Debug("Getting post by ID", slog.String("postID", id))
+	slog.Info("Getting post by ID", slog.String("postID", id))
 	if id == "" {
 		slog.Warn("Attempted to get post with empty ID")
 		return nil, fmt.Errorf("post ID cannot be empty")
@@ -88,14 +88,14 @@ func (s *PostService) GetPost(ctx context.Context, id string) (*models.Post, err
 		return nil, fmt.Errorf("failed to get post: %w", err)
 	}
 
-	slog.Debug("Post retrieved successfully", slog.String("postID", id), slog.String("title", post.Title))
+	slog.Info("Post retrieved successfully", slog.String("postID", id), slog.String("title", post.Title))
 
 	return post, nil
 }
 
 // GetActivePosts gets all active posts (for catalog)
 func (s *PostService) GetActivePosts(ctx context.Context) ([]*models.Post, error) {
-	slog.Debug("Getting active posts for catalog")
+	slog.Info("Getting active posts for catalog")
 
 	posts, err := s.repo.GetPosts(ctx, false)
 	if err != nil {
@@ -167,7 +167,7 @@ func (s *PostService) DeletePost(ctx context.Context, id string) error {
 
 // GetAllPosts gets all posts including archived ones
 func (s *PostService) GetAllPosts(ctx context.Context) ([]*models.Post, error) {
-	slog.Debug("Getting all posts including archived")
+	slog.Info("Getting all posts including archived")
 	
 	activePosts, err := s.repo.GetPosts(ctx, false)
 	if err != nil {

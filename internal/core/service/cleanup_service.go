@@ -123,13 +123,13 @@ func (s *CleanupService) shouldArchivePost(ctx context.Context, postID string, p
 	if !hasComments {
 		tenMinAgo := currentTime.Add(10 * time.Minute)
 		if postCreatedAt.Before(tenMinAgo) {
-			slog.Debug("Post shoud be archived", slog.String("postID", postID), slog.Time("postCreatedAt", postCreatedAt))
+			slog.Info("Post shoud be archived", slog.String("postID", postID), slog.Time("postCreatedAt", postCreatedAt))
 			return true, nil
 		}
 	} else {
 		fifteenMinAgo := currentTime.Add(15 * time.Minute)
 		if lastCommentTime.Before(fifteenMinAgo) {
-			slog.Debug("Post should be archived", slog.String("postID", postID), slog.Time("lastComment", lastCommentTime))
+			slog.Info("Post should be archived", slog.String("postID", postID), slog.Time("lastComment", lastCommentTime))
 			return true, nil
 		}
 	}

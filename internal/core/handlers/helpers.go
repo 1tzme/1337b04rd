@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log/slog"
 	"net/http"
 	"strconv"
 )
@@ -8,8 +9,8 @@ import (
 func (h *PostHandler) writeTemplate(w http.ResponseWriter, templateName string, data interface{}) {
 	w.Header().Set("Content-Type", "text/html")
 
-	err := h.templates.ExecuteTemplate(w, templateName, data)
-	if err != nil {
+	if err := h.templates.ExecuteTemplate(w, templateName, data); err != nil {
+		slog.Error("Failed to render template", slog.String("template", templateName), slog.String("error", err.Error()))
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 	}
 }
@@ -23,8 +24,8 @@ func (h *PostHandler) writeError(w http.ResponseWriter, message string, statusCo
 		"Message": message,
 	}
 
-	err := h.templates.ExecuteTemplate(w, "error.html", errorData)
-	if err != nil {
+	if err := h.templates.ExecuteTemplate(w, "error.html", errorData); err != nil {
+		slog.Error("Failed to render error template", slog.String("error", err.Error()))
 		http.Error(w, message, statusCode)
 	}
 }

@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"1337b04rd/internal/core/models"
+	appctx "1337b04rd/internal/core/context"
 	"1337b04rd/internal/port"
 	"html/template"
 	"log/slog"
@@ -112,8 +112,14 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 
-	session, ok := ctx.Value("session").(*models.Session)
-	if !ok {
+	// Get session data from context using proper context keys
+	appCtx := r.Context()
+	userID, ok := appCtx.Value(appctx.UserIDKey).(string)
+	userName, userNameOk := appCtx.Value(appctx.UserNameKey).(string)
+	userAvatar, userAvatarOk := appCtx.Value(appctx.UserAvatarKey).(string)
+
+	if !ok || !userNameOk || !userAvatarOk || userID == "" {
+		slog.Error("Session data not found in context")
 		h.writeError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -130,12 +136,12 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	file, _, err := r.FormFile("file")
-	if err != nil {
+	if err != nil && err != http.ErrMissingFile {
 		h.writeError(w, "Failed to process image", http.StatusBadRequest)
 		return
 	}
 
-	post, err := h.postService.CreatePost(ctx, title, text, file, session.UserID, session.UserName, session.Avatar)
+	post, err := h.postService.CreatePost(ctx, title, text, file, userID, userName, userAvatar)
 	if err != nil {
 		h.writeError(w, "Failed to create post", http.StatusInternalServerError)
 		return
@@ -183,8 +189,14 @@ func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 
-	session, ok := ctx.Value("session").(*models.Session)
-	if !ok {
+	// Get session data from context using proper context keys
+	appCtx := r.Context()
+	userID, ok := appCtx.Value(appctx.UserIDKey).(string)
+	userName, userNameOk := appCtx.Value(appctx.UserNameKey).(string)
+	userAvatar, userAvatarOk := appCtx.Value(appctx.UserAvatarKey).(string)
+
+	if !ok || !userNameOk || !userAvatarOk || userID == "" {
+		slog.Error("Session data not found in context")
 		h.writeError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
@@ -215,7 +227,7 @@ func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = h.commentService.CreateComment(ctx, postID, replyToID, text, file, session.UserID, session.UserName, session.Avatar)
+	_, err = h.commentService.CreateComment(ctx, postID, replyToID, text, file, userID, userName, userAvatar)
 	if err != nil {
 		slog.Error("Failed to create comment", slog.String("error", err.Error()))
 		h.writeError(w, "Failed to create comment", http.StatusInternalServerError)

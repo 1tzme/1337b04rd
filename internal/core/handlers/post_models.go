@@ -28,10 +28,12 @@ type PostData struct {
 }
 
 type CreatePostData struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
-	Author  string `json:"author"`
-	Error   string `json:"error"`
+	Title        string `json:"title"`
+	Content      string `json:"content"`
+	Author       string `json:"author"`
+	Error        string `json:"error"`
+	TitleError   string `json:"title_error"`
+	ContentError string `json:"content_error"`
 }
 
 type CommentData struct {

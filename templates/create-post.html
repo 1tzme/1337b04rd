@@ -180,17 +180,17 @@
         <div class="error-message">{{.Error}}</div>
         {{end}}
         
-        <form class="post-form" action="/submit-post" method="POST" enctype="multipart/form-data">
+        <form class="post-form" action="/api/posts" method="POST" enctype="multipart/form-data">
             <div class="form-group">
                 <label class="form-label" for="subject">Subject</label>
                 <input class="form-control" id="subject" name="subject" type="text" placeholder="Thread title" value="{{if .Title}}{{.Title}}{{end}}" required>
-                {{if .titleError}}<span class="form-error">{{.titleError}}</span>{{end}}
+                {{if .TitleError}}<span class="form-error">{{.TitleError}}</span>{{end}}
             </div>
             
             <div class="form-group">
                 <label class="form-label" for="comment">Comment</label>
                 <textarea class="form-control" id="comment" name="comment" placeholder="Write your post here..." required>{{if .Content}}{{.Content}}{{end}}</textarea>
-                {{if .contentError}}<span class="form-error">{{.contentError}}</span>{{end}}
+                {{if .ContentError}}<span class="form-error">{{.ContentError}}</span>{{end}}
             </div>
             
             <div class="form-group">

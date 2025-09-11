@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"1337b04rd/internal/core/models"
+	appctx "1337b04rd/internal/core/context"
 	"log/slog"
 	"net/http"
 )
@@ -9,22 +9,28 @@ import (
 func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
-	session, ok := ctx.Value("session").(*models.Session)
-	if !ok {
+	// Get session data from context using proper context keys
+	userID, ok := ctx.Value(appctx.UserIDKey).(string)
+	userName, userNameOk := ctx.Value(appctx.UserNameKey).(string)
+	userAvatar, userAvatarOk := ctx.Value(appctx.UserAvatarKey).(string)
+	sessionID, sessionIDOk := ctx.Value(appctx.SessionIDKey).(string)
+	
+	if !ok || !userNameOk || !userAvatarOk || !sessionIDOk || userID == "" {
+		slog.Error("Session data not found in context")
 		h.writeTemplate(w, "profile.html", ProfileData{
 			Error: "Session not found",
 		})
 		return
 	}
 
-	posts, err := h.postService.GetPostsByUserID(ctx, session.UserID)
+	posts, err := h.postService.GetPostsByUserID(ctx, userID)
 	if err != nil {
-		slog.Error("Failed to get user posts", slog.String("userID", session.UserID), slog.String("error", err.Error()))
+		slog.Error("Failed to get user posts", slog.String("userID", userID), slog.String("error", err.Error()))
 	}
 
-	comments, err := h.commentService.GetCommentsByUserID(ctx, session.UserID)
+	comments, err := h.commentService.GetCommentsByUserID(ctx, userID)
 	if err != nil {
-		slog.Error("Failed to get user comments", slog.String("userID", session.UserID), slog.String("error", err.Error()))
+		slog.Error("Failed to get user comments", slog.String("userID", userID), slog.String("error", err.Error()))
 	}
 
 	totalImages := 0
@@ -40,9 +46,9 @@ func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	profileData := ProfileData{
-		UserName:      session.UserName,
-		AvatarURL:     session.Avatar,
-		SessionID:     session.ID,
+		UserName:      userName,
+		AvatarURL:     userAvatar,
+		SessionID:     sessionID,
 		PostsCount:    len(posts),
 		CommentsCount: len(comments),
 		TotalImages:   totalImages,

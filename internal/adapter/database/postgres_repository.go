@@ -45,21 +45,39 @@ func (r *PostgresRepository) GetPost(ctx context.Context, id string) (*models.Po
 
 // GetPosts gets all posts from the database
 func (r *PostgresRepository) GetPosts(ctx context.Context, archived bool) ([]*models.Post, error) {
-	query := `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at FROM posts`
+	query := ""
+	if archived {
+		query = `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at, archived_at 
+		         FROM posts 
+		         WHERE archived_at IS NOT NULL 
+		         ORDER BY created_at DESC`
+	} else {
+		query = `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at, archived_at 
+		         FROM posts 
+		         WHERE archived_at IS NULL 
+		         ORDER BY created_at DESC`
+	}
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
+
 	var posts []*models.Post
 	for rows.Next() {
 		var post models.Post
-		err := rows.Scan(&post.ID, &post.Title, &post.Text, &post.ImagePath, &post.UserID, &post.UserName, &post.Avatar, &post.CreatedAt)
+		var archivedAt sql.NullTime
+		err := rows.Scan(&post.ID, &post.Title, &post.Text, &post.ImagePath, &post.UserID, &post.UserName, &post.Avatar, &post.CreatedAt, &archivedAt)
 		if err != nil {
 			return nil, err
 		}
+		if archivedAt.Valid {
+			post.ArchivedAt = archivedAt.Time
+		}
+
 		posts = append(posts, &post)
 	}
+
 	return posts, nil
 }
 
@@ -114,7 +132,7 @@ func (r *PostgresRepository) GetCommentsByPostID(ctx context.Context, postID str
 	var comments []*models.Comment
 	for rows.Next() {
 		var comment models.Comment
-		err := rows.Scan(&comment.ID, &comment.PostID, &comment.ReplyToID, &comment.Text, &comment.Text, &comment.ImagePath, &comment.UserID, &comment.UserName, &comment.Avatar, &comment.CreatedAt)
+		err := rows.Scan(&comment.ID, &comment.PostID, &comment.ReplyToID, &comment.Text, &comment.ImagePath, &comment.UserID, &comment.UserName, &comment.Avatar, &comment.CreatedAt)
 		if err != nil {
 			return nil, err
 		}

@@ -42,6 +42,7 @@ func (h *PostHandler) GetArchive(w http.ResponseWriter, r *http.Request) {
 		archiveData.Posts = append(archiveData.Posts, &ArchivedPostData{
 			ID:         post.ID,
 			Title:      post.Title,
+			UserName:   post.UserName,
 			CreatedAt:  post.CreatedAt,
 			ArchivedAt: post.ArchivedAt,
 			Comments:   commentData,

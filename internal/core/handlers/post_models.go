@@ -54,6 +54,7 @@ type ArchiveData struct {
 type ArchivedPostData struct {
 	ID         string         `json:"id"`
 	Title      string         `json:"title"`
+	UserName   string         `json:"user_name"`
 	CreatedAt  time.Time      `json:"created_at"`
 	ArchivedAt time.Time      `json:"archived_at"`
 	Comments   []*CommentData `json:"comments"`

@@ -144,6 +144,12 @@
             text-decoration: underline;
         }
         
+        /* Author column styling */
+        .archive-table td:nth-child(3) {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
         /* Footer */
         footer {
             margin-top: 2rem;
@@ -179,6 +185,7 @@
                     <tr>
                         <th>Date</th>
                         <th>Title</th>
+                        <th>Author</th>
                         <th>Comments</th>
                         <th>Archived On</th>
                     </tr>
@@ -188,6 +195,7 @@
                     <tr>
                         <td>{{.CreatedAt | formatDate}}</td>
                         <td><a href="/archived-post/{{.ID}}">{{.Title}}</a></td>
+                        <td>{{if .UserName}}{{.UserName}}{{else}}Anonymous{{end}}</td>
                         <td>{{if .Comments}}{{len .Comments}}{{else}}0{{end}}</td>
                         <td>{{.ArchivedAt | formatDate}}</td>
                     </tr>

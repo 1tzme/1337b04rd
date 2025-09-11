@@ -68,11 +68,14 @@ type ArchivedPostPageData struct {
 }
 
 type ArchivedPostDetail struct {
-	ID        string    `json:"id"`
-	Title     string    `json:"title"`
-	Content   string    `json:"content"`
-	ImageURL  string    `json:"image_url"`
-	CreatedAt time.Time `json:"created_at"`
+	ID         string    `json:"id"`
+	Title      string    `json:"title"`
+	Content    string    `json:"content"`
+	ImageURL   string    `json:"image_url"`
+	CreatedAt  time.Time `json:"created_at"`
+	ArchivedAt time.Time `json:"archived_at"`
+	UserName   string    `json:"user_name"`
+	UserAvatar string    `json:"user_avatar"`
 }
 
 type ProfileData struct {

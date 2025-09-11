@@ -30,15 +30,19 @@ func (r *PostgresRepository) CreatePost(ctx context.Context, post *models.Post) 
 
 // GetPost gets a post by ID from the database
 func (r *PostgresRepository) GetPost(ctx context.Context, id string) (*models.Post, error) {
-	query := `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at FROM posts WHERE id = $1`
+	query := `SELECT id, title, text, image_path, user_id, user_name, avatar, created_at, archived_at FROM posts WHERE id = $1`
 	row := r.db.QueryRowContext(ctx, query, id)
 	var post models.Post
-	err := row.Scan(&post.ID, &post.Title, &post.Text, &post.ImagePath, &post.UserID, &post.UserName, &post.Avatar, &post.CreatedAt)
+	var archivedAt sql.NullTime
+	err := row.Scan(&post.ID, &post.Title, &post.Text, &post.ImagePath, &post.UserID, &post.UserName, &post.Avatar, &post.CreatedAt, &archivedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
 		}
 		return nil, err
+	}
+	if archivedAt.Valid {
+		post.ArchivedAt = archivedAt.Time
 	}
 	return &post, nil
 }

@@ -230,14 +230,48 @@
         
         /* Archive Badge */
         .archive-badge {
-            display: inline-block;
-            background-color: var(--accent-color);
-            color: white;
-            padding: 0.25rem 0.5rem;
-            border-radius: 3px;
             font-size: 0.8rem;
+            padding: 0.15rem 0.5rem;
+            background-color: #f39c12;
+            color: white;
+            border-radius: 3px;
+            margin-left: 1rem;
+        }
+        
+        /* Post Header Title */
+        .post-header-title {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .comment-header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .comment-header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
             margin-left: 0.5rem;
-            vertical-align: middle;
+        }
+        
+        .user-info .post-id {
+            margin-left: 0;
+            font-size: 0.75rem;
+            margin-top: 0.1rem;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
         }
         
         /* Error Styles */
@@ -303,18 +337,27 @@
         <!-- Main Post -->
         <article class="post">
             <div class="post-header">
-                <h3 class="post-title">
-                    {{.Post.Title}}
-                    <span class="archive-badge">Archived</span>
-                </h3>
-                <div class="post-meta">
-                    <span>Post ID: #{{.Post.ID}}</span>
+                <div class="comment-header-left">
+                    <img class="avatar" src="{{if .Post.UserAvatar}}{{.Post.UserAvatar}}{{else}}https://rickandmortyapi.com/api/character/avatar/1.jpeg{{end}}" alt="User Avatar">
+                    <div class="user-info">
+                        <span class="user-name">{{if .Post.UserName}}{{.Post.UserName}}{{else}}Anonymous{{end}}</span>
+                        <span class="post-id">#{{.Post.ID}}</span>
+                    </div>
+                </div>
+                <div class="comment-header-right">
+                    <span class="post-date">Created: {{.Post.CreatedAt.Format "Jan 02, 2006 at 15:04"}}</span>
+                    <span class="archive-badge">Archived: {{.Post.ArchivedAt.Format "Jan 02, 2006 at 15:04"}}</span>
                     <div class="post-actions">
                         <form method="POST" action="/delete/{{.Post.ID}}" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this post? This action cannot be undone.');">
                             <button type="submit" class="action-btn delete-btn">Delete</button>
                         </form>
                     </div>
                 </div>
+            </div>
+            <div class="post-header-title">
+                <h3 class="post-title">
+                    {{.Post.Title}}
+                </h3>
             </div>
             <div class="post-content">
                 <div class="post-text">{{.Post.Content}}</div>
@@ -341,21 +384,31 @@
                 {{range .Comments}}
                 <div class="comment">
                     <div class="comment-header">
-                        <img class="comment-avatar" src="{{.AvatarURL}}" alt="User Avatar">
-                        <div class="comment-meta">
-                            <div class="comment-id">#{{.ID}}</div>
-                            {{if .ReplyToID}}
-                            <div class="reply-to">Reply to: #{{.ReplyToID}}</div>
-                            {{end}}
+                        <div class="comment-header-left">
+                            <img class="avatar" src="{{if .AvatarLink}}{{.AvatarLink}}{{else}}https://rickandmortyapi.com/api/character/avatar/1.jpeg{{end}}" alt="User Avatar">
+                            <div class="user-info">
+                                <span class="user-name">{{if .UserName}}{{.UserName}}{{else}}Anonymous{{end}}</span>
+                                <span class="comment-id">#{{.CommentID}}</span>
+                                {{if .ReplyToID}}
+                                <span class="reply-to">Reply to: #{{.ReplyToID}}</span>
+                                {{end}}
+                            </div>
+                        </div>
+                        <div class="comment-header-right">
+                            <span class="comment-date">{{.DataTime}}</span>
                         </div>
                     </div>
                     <div class="comment-content">
-                        {{if .ImageURL}}
+                        {{if .ImageLink}}
                         <div class="comment-image">
-                            <img src="{{.ImageURL}}" alt="Comment Image">
+                            <a href="{{.ImageLink}}" target="_blank">
+                                <img src="{{.ImageLink}}" alt="Comment Image">
+                            </a>
                         </div>
                         {{end}}
-                        <div class="comment-text">{{.Content}}</div>
+                        <div class="text-content">
+                            <div class="comment-text">{{.Content}}</div>
+                        </div>
                     </div>
                 </div>
                 {{end}}

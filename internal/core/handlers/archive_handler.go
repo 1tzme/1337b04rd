@@ -82,11 +82,14 @@ func (h *PostHandler) GetArchivedPost(w http.ResponseWriter, r *http.Request) {
 
 	archivedPostData := &ArchivedPostPageData{
 		Post: &ArchivedPostDetail{
-			ID:        post.ID,
-			Title:     post.Title,
-			Content:   post.Text,
-			ImageURL:  post.ImagePath,
-			CreatedAt: post.CreatedAt,
+			ID:         post.ID,
+			Title:      post.Title,
+			Content:    post.Text,
+			ImageURL:   post.ImagePath,
+			CreatedAt:  post.CreatedAt,
+			ArchivedAt: post.ArchivedAt,
+			UserName:   post.UserName,
+			UserAvatar: post.Avatar,
 		},
 		Comments:     make([]*CommentData, 0, len(comments)),
 		CommentError: commentError,

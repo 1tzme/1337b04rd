@@ -32,4 +32,7 @@ type Repository interface {
 	UpdateUser(ctx context.Context, user *models.User) error
 	GetPostsByUserID(ctx context.Context, userID string) ([]*models.Post, error)
 	GetCommentsByUserID(ctx context.Context, userID string) ([]*models.Comment, error)
+	UpdatePostsUserName(ctx context.Context, userID string, newName string) error
+	UpdateCommentsUserName(ctx context.Context, userID string, newName string) error
+	UpdateSessionsUserName(ctx context.Context, userID string, newName string) error
 }

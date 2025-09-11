@@ -97,7 +97,7 @@ func (s *UserService) GetUser(ctx context.Context, id string) (*models.User, err
 	return user, nil
 }
 
-// UpdateUserName updates a user's name
+// UpdateUserName updates a user's name and propagates the change to all posts, comments, and sessions
 func (s *UserService) UpdateUserName(ctx context.Context, id string, name string) error {
 	slog.Info("Updating user name", slog.String("userID", id), slog.String("newName", name))
 
@@ -119,12 +119,35 @@ func (s *UserService) UpdateUserName(ctx context.Context, id string, name string
 
 	oldName := existingUser.Name
 	existingUser.Name = name
+
+	// Update user record
 	if err := s.repo.UpdateUser(ctx, existingUser); err != nil {
 		slog.Error("Failed to update user name in repository", slog.String("oldName", oldName), slog.String("newName", name), slog.String("error", err.Error()))
 		return fmt.Errorf("failed to update user name: %w", err)
 	}
 
-	slog.Info("User name updated successfully", slog.String("userID", id), slog.String("oldName", oldName), slog.String("newName", name))
+	// Update posts with the new username
+	if err := s.repo.UpdatePostsUserName(ctx, id, name); err != nil {
+		slog.Error("Failed to update posts with new username", slog.String("userID", id), slog.String("error", err.Error()))
+		return fmt.Errorf("failed to update posts: %w", err)
+	}
+
+	// Update comments with the new username
+	if err := s.repo.UpdateCommentsUserName(ctx, id, name); err != nil {
+		slog.Error("Failed to update comments with new username", slog.String("userID", id), slog.String("error", err.Error()))
+		return fmt.Errorf("failed to update comments: %w", err)
+	}
+
+	// Update sessions with the new username
+	if err := s.repo.UpdateSessionsUserName(ctx, id, name); err != nil {
+		slog.Error("Failed to update sessions with new username", slog.String("userID", id), slog.String("error", err.Error()))
+		return fmt.Errorf("failed to update sessions: %w", err)
+	}
+
+	slog.Info("User name updated successfully across all content",
+		slog.String("userID", id),
+		slog.String("oldName", oldName),
+		slog.String("newName", name))
 	return nil
 }
 

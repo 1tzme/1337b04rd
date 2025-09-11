@@ -88,6 +88,11 @@ func (s *PostService) GetPost(ctx context.Context, id string) (*models.Post, err
 		return nil, fmt.Errorf("failed to get post: %w", err)
 	}
 
+	if post == nil {
+		slog.Warn("Post not found", slog.String("postID", id))
+		return nil, fmt.Errorf("post not found with ID: %s", id)
+	}
+
 	slog.Info("Post retrieved successfully", slog.String("postID", id), slog.String("title", post.Title))
 
 	return post, nil
@@ -111,23 +116,23 @@ func (s *PostService) GetActivePosts(ctx context.Context) ([]*models.Post, error
 // ArchivePost archives a post
 func (s *PostService) ArchivePost(ctx context.Context, id string) error {
 	slog.Info("Archiving post", slog.String("postID", id))
-	
+
 	post, err := s.repo.GetPost(ctx, id)
 	if err != nil {
 		slog.Error("Failed to get post for archiving", slog.String("postID", id), slog.String("error", err.Error()))
 		return fmt.Errorf("failed to get post for archiving: %w", err)
 	}
-	
+
 	if !post.ArchivedAt.IsZero() {
 		slog.Info("Post is already archived", slog.String("postID", id))
 		return nil
 	}
-	
+
 	if err := s.repo.ArchivePost(ctx, id); err != nil {
 		slog.Error("Failed to archive post", slog.String("postID", id), slog.String("error", err.Error()))
 		return fmt.Errorf("failed to archive post: %w", err)
 	}
-	
+
 	slog.Info("Post archived successfully", slog.String("postID", id))
 	return nil
 }
@@ -135,32 +140,32 @@ func (s *PostService) ArchivePost(ctx context.Context, id string) error {
 // DeletePost deletes a post
 func (s *PostService) DeletePost(ctx context.Context, id string) error {
 	slog.Info("Deleting post", slog.String("postID", id))
-	
+
 	post, err := s.repo.GetPost(ctx, id)
 	if err != nil {
 		slog.Error("Failed to get post for deletion", slog.String("postID", id), slog.String("error", err.Error()))
 		return fmt.Errorf("failed to get post for deletion: %w", err)
 	}
-	
+
 	// Delete any attached image file
 	if post.ImagePath != "" {
 		if err := s.storage.DeleteFile(ctx, "posts", post.ImagePath); err != nil {
-			slog.Warn("Failed to delete post image file", 
-				slog.String("postID", id), 
-				slog.String("imagePath", post.ImagePath), 
+			slog.Warn("Failed to delete post image file",
+				slog.String("postID", id),
+				slog.String("imagePath", post.ImagePath),
 				slog.String("error", err.Error()))
 			// Continue with post deletion even if image deletion fails
 		} else {
 			slog.Info("Post image deleted", slog.String("postID", id), slog.String("imagePath", post.ImagePath))
 		}
 	}
-	
+
 	// Delete the post from the database
 	if err := s.repo.DeletePost(ctx, id); err != nil {
 		slog.Error("Failed to delete post from database", slog.String("postID", id), slog.String("error", err.Error()))
 		return fmt.Errorf("failed to delete post: %w", err)
 	}
-	
+
 	slog.Info("Post deleted successfully", slog.String("postID", id))
 	return nil
 }
@@ -168,7 +173,7 @@ func (s *PostService) DeletePost(ctx context.Context, id string) error {
 // GetAllPosts gets all posts including archived ones
 func (s *PostService) GetAllPosts(ctx context.Context) ([]*models.Post, error) {
 	slog.Info("Getting all posts including archived")
-	
+
 	activePosts, err := s.repo.GetPosts(ctx, false)
 	if err != nil {
 		slog.Error("Failed to get active posts", slog.String("error", err.Error()))

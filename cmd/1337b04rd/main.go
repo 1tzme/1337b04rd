@@ -84,6 +84,7 @@ func main() {
 
 	// Initialize handlers and middleware
 	postHandler := handlers.NewPostHandler(postService, commentService, templates)
+	userHandler := handlers.NewUserHandler(userService)
 	sessionMiddleware := middleware.NewSessionMiddleware(sessionService, userService)
 
 	// Set up HTTP routes
@@ -98,6 +99,7 @@ func main() {
 	mux.HandleFunc("/delete/", postHandler.HandleDeletePost)
 	mux.HandleFunc("/api/posts", postHandler.CreatePost)
 	mux.HandleFunc("/api/comments", postHandler.CreateComment)
+	mux.HandleFunc("/api/user/name", userHandler.UpdateUserName)
 
 	// Start the cleanup service
 	go cleanupService.Start(ctx)

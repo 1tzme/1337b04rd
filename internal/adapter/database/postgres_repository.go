@@ -197,7 +197,7 @@ func (r *PostgresRepository) GetUser(ctx context.Context, id string) (*models.Us
 		}
 		return nil, err
 	}
-	
+
 	// Get user's sessions
 	sessionsQuery := `SELECT id, user_id, user_name, avatar, expires_at FROM sessions WHERE user_id = $1`
 	rows, err := r.db.QueryContext(ctx, sessionsQuery, id)
@@ -205,7 +205,7 @@ func (r *PostgresRepository) GetUser(ctx context.Context, id string) (*models.Us
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	for rows.Next() {
 		var session models.Session
 		err := rows.Scan(&session.ID, &session.UserID, &session.UserName, &session.Avatar, &session.ExpiresAt)
@@ -214,7 +214,7 @@ func (r *PostgresRepository) GetUser(ctx context.Context, id string) (*models.Us
 		}
 		user.Sessions = append(user.Sessions, session)
 	}
-	
+
 	return &user, nil
 }
 
@@ -222,5 +222,26 @@ func (r *PostgresRepository) GetUser(ctx context.Context, id string) (*models.Us
 func (r *PostgresRepository) UpdateUser(ctx context.Context, user *models.User) error {
 	query := `UPDATE users SET name = $1, avatar = $2 WHERE id = $3`
 	_, err := r.db.ExecContext(ctx, query, user.Name, user.Avatar, user.ID)
+	return err
+}
+
+// UpdatePostsUserName updates the username in all posts by a user
+func (r *PostgresRepository) UpdatePostsUserName(ctx context.Context, userID string, newName string) error {
+	query := `UPDATE posts SET user_name = $1 WHERE user_id = $2`
+	_, err := r.db.ExecContext(ctx, query, newName, userID)
+	return err
+}
+
+// UpdateCommentsUserName updates the username in all comments by a user
+func (r *PostgresRepository) UpdateCommentsUserName(ctx context.Context, userID string, newName string) error {
+	query := `UPDATE comments SET user_name = $1 WHERE user_id = $2`
+	_, err := r.db.ExecContext(ctx, query, newName, userID)
+	return err
+}
+
+// UpdateSessionsUserName updates the username in all sessions for a user
+func (r *PostgresRepository) UpdateSessionsUserName(ctx context.Context, userID string, newName string) error {
+	query := `UPDATE sessions SET user_name = $1 WHERE user_id = $2`
+	_, err := r.db.ExecContext(ctx, query, newName, userID)
 	return err
 }

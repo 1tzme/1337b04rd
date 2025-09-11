@@ -112,6 +112,25 @@
             font-size: 2rem;
             margin-bottom: 0.5rem;
             color: var(--primary-color);
+            cursor: pointer;
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+        }
+        
+        .profile-name:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .profile-name-edit {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            padding: 0.25rem 0.5rem;
+            border: 2px solid var(--primary-color);
+            border-radius: 3px;
+            width: 100%;
+            max-width: 400px;
         }
         
         .profile-meta {
@@ -233,7 +252,7 @@
             <div class="profile-header">
                 <img class="profile-avatar" src="{{.AvatarURL}}" alt="Profile Avatar">
                 <div class="profile-info">
-                    <h2 class="profile-name">{{.UserName}}</h2>
+                    <h2 class="profile-name" id="userName" title="Click to edit">{{.UserName}}</h2>
                     <div class="profile-meta">
                         <p>Session ID: {{.SessionID}}</p>
                     </div>
@@ -260,5 +279,123 @@
     <footer class="container">
         <p>&copy; 2025 1337b04rd - A simple imageboard</p>
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userName = document.getElementById('userName');
+            
+            userName.addEventListener('click', function() {
+                // Create input element
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = userName.textContent;
+                input.className = 'profile-name-edit';
+                input.id = 'userNameEdit';
+                
+                // Replace the name element with input
+                userName.parentNode.replaceChild(input, userName);
+                input.focus();
+                
+                // Handle save on Enter key press
+                input.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter') {
+                        saveUserName(input.value);
+                    } else if (event.key === 'Escape') {
+                        // Cancel editing
+                        cancelEditing(input, userName.textContent);
+                    }
+                });
+                
+                // Handle save on blur (click outside)
+                input.addEventListener('blur', function() {
+                    saveUserName(input.value);
+                });
+            });
+            
+            function saveUserName(newName) {
+                if (!newName || newName.trim() === '') {
+                    // Don't save empty names
+                    cancelEditing(document.getElementById('userNameEdit'), userName.textContent);
+                    return;
+                }
+                
+                // Send request to update the name
+                fetch('/api/user/name', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name: newName }),
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to update name');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Restore the element with new name
+                    const newUserName = document.createElement('h2');
+                    newUserName.className = 'profile-name';
+                    newUserName.id = 'userName';
+                    newUserName.title = 'Click to edit';
+                    newUserName.textContent = data.name;
+                    
+                    const input = document.getElementById('userNameEdit');
+                    input.parentNode.replaceChild(newUserName, input);
+                    
+                    // Re-attach the event listener
+                    newUserName.addEventListener('click', function() {
+                        document.getElementById('userName').click();
+                    });
+                    
+                    // Show success message
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'success-message';
+                    messageDiv.textContent = data.message || 'Name updated successfully';
+                    messageDiv.style.backgroundColor = 'rgba(46, 204, 113, 0.1)';
+                    messageDiv.style.borderLeft = '4px solid #2ecc71';
+                    messageDiv.style.color = '#27ae60';
+                    messageDiv.style.padding = '1rem';
+                    messageDiv.style.marginBottom = '1rem';
+                    messageDiv.style.borderRadius = '3px';
+                    
+                    // Insert the message before the profile card
+                    const profileCard = document.querySelector('.profile-card');
+                    profileCard.parentNode.insertBefore(messageDiv, profileCard);
+                    
+                    // Remove the message after 5 seconds
+                    setTimeout(() => {
+                        messageDiv.style.transition = 'opacity 0.5s';
+                        messageDiv.style.opacity = '0';
+                        setTimeout(() => {
+                            messageDiv.parentNode.removeChild(messageDiv);
+                        }, 500);
+                    }, 5000);
+                })
+                .catch(error => {
+                    console.error('Error updating name:', error);
+                    cancelEditing(document.getElementById('userNameEdit'), userName.textContent);
+                    alert('Failed to update name: ' + error.message);
+                });
+            }
+            
+            function cancelEditing(input, originalValue) {
+                // Restore the element with original value
+                const newUserName = document.createElement('h2');
+                newUserName.className = 'profile-name';
+                newUserName.id = 'userName';
+                newUserName.title = 'Click to edit';
+                newUserName.textContent = originalValue;
+                
+                input.parentNode.replaceChild(newUserName, input);
+                
+                // Re-attach the event listener
+                newUserName.addEventListener('click', function() {
+                    document.getElementById('userName').click();
+                });
+            }
+        });
+    </script>
 </body>
 </html>

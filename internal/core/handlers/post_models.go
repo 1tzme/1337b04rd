@@ -71,3 +71,13 @@ type ArchivedPostDetail struct {
 	ImageURL  string    `json:"image_url"`
 	CreatedAt time.Time `json:"created_at"`
 }
+
+type ProfileData struct {
+	UserName      string `json:"user_name"`
+	AvatarURL     string `json:"avatar_url"`
+	SessionID     string `json:"session_id"`
+	PostsCount    int    `json:"posts_count"`
+	CommentsCount int    `json:"comments_count"`
+	TotalImages   int    `json:"total_images"`
+	Error         string `json:"error"`
+}

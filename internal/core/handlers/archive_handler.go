@@ -67,13 +67,11 @@ func (h *PostHandler) GetArchivedPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check if post is archived
 	if post.ArchivedAt.IsZero() {
 		h.writeError(w, "Post is not archived", http.StatusNotFound)
 		return
 	}
 
-	// Get comments
 	comments, err := h.commentService.GetCommentsByPostID(ctx, postID)
 	commentError := ""
 	if err != nil {
@@ -106,4 +104,28 @@ func (h *PostHandler) GetArchivedPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.writeTemplate(w, "archive-post.html", archivedPostData)
+}
+
+func (h *PostHandler) HandleArchivePost(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	ctx := r.Context()
+	postID := strings.TrimPrefix(r.URL.Path, "/archive/")
+
+	if postID == "" {
+		h.writeError(w, "Invalid post ID", http.StatusBadRequest)
+		return
+	}
+
+	err := h.postService.ArchivePost(ctx, postID)
+	if err != nil {
+		slog.Error("Failed to archive post", slog.String("postID", postID), slog.String("error", err.Error()))
+		h.writeError(w, "Failed to archive post", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

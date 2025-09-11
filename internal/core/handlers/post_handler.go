@@ -150,3 +150,81 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 func (h *PostHandler) GetCreatePostPage(w http.ResponseWriter, r *http.Request) {
 	h.writeTemplate(w, "create-post.html", CreatePostData{})
 }
+
+func (h *PostHandler) HandleDeletePost(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	ctx := r.Context()
+	postID := strings.TrimPrefix(r.URL.Path, "/delete/")
+
+	if postID == "" {
+		h.writeError(w, "Invalid post ID", http.StatusBadRequest)
+		return
+	}
+
+	err := h.postService.DeletePost(ctx, postID)
+	if err != nil {
+		slog.Error("Failed to delete post", slog.String("postID", postID), slog.String("error", err.Error()))
+		h.writeError(w, "Failed to delete post", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	ctx := r.Context()
+
+	session, ok := ctx.Value("session").(*models.Session)
+	if !ok {
+		h.writeError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		h.writeError(w, "Failed to parse form", http.StatusBadRequest)
+		return
+	}
+
+	postID := strings.TrimSpace(r.FormValue("post_id"))
+	text := strings.TrimSpace(r.FormValue("comment"))
+	replyToID := strings.TrimSpace(r.FormValue("reply_to"))
+
+	if postID == "" {
+		h.writeError(w, "Post ID is required", http.StatusBadRequest)
+		return
+	}
+
+	if text == "" {
+		h.writeError(w, "Comment text is required", http.StatusBadRequest)
+		return
+	}
+
+	file, _, err := r.FormFile("file")
+	if err != nil && err != http.ErrMissingFile {
+		h.writeError(w, "Failed to process image", http.StatusBadRequest)
+		return
+	}
+
+	_, err = h.commentService.CreateComment(ctx, postID, replyToID, text, file, session.UserID, session.UserName, session.Avatar)
+	if err != nil {
+		slog.Error("Failed to create comment", slog.String("error", err.Error()))
+		h.writeError(w, "Failed to create comment", http.StatusInternalServerError)
+		return
+	}
+
+	if file != nil {
+		file.Close()
+	}
+
+	http.Redirect(w, r, "/post/"+postID, http.StatusSeeOther)
+}

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"1337b04rd/internal/core/models"
 	"1337b04rd/internal/port"
 	"html/template"
 	"log/slog"
@@ -102,4 +103,50 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 
 	slog.Info("Post loaded successfully", slog.String("postID", postID), slog.Int("commentsCount", len(postData.Comments)))
 	h.writeTemplate(w, "post.html", postData)
+}
+
+func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	ctx := r.Context()
+
+	session, ok := ctx.Value("session").(*models.Session)
+	if !ok {
+		h.writeError(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	title := strings.TrimSpace(r.FormValue("subject"))
+	text := strings.TrimSpace(r.FormValue("comment"))
+	if title == "" {
+		h.writeError(w, "Title is required", http.StatusBadRequest)
+		return
+	}
+	if text == "" {
+		h.writeError(w, "Content is required", http.StatusBadRequest)
+		return
+	}
+
+	file, _, err := r.FormFile("file")
+	if err != nil {
+		h.writeError(w, "Failed to process image", http.StatusBadRequest)
+		return
+	}
+
+	post, err := h.postService.CreatePost(ctx, title, text, file, session.UserID, session.UserName, session.Avatar)
+	if err != nil {
+		h.writeError(w, "Failed to create post", http.StatusInternalServerError)
+		return
+	}
+	if file != nil {
+		file.Close()
+	}
+
+	http.Redirect(w, r, "/post"+post.ID, http.StatusSeeOther)
+}
+
+func (h *PostHandler) GetCreatePostPage(w http.ResponseWriter, r *http.Request) {
+	h.writeTemplate(w, "create-post.html", CreatePostData{})
 }

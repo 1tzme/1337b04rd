@@ -1,5 +1,7 @@
 package handlers
 
+import "time"
+
 type CatalogData struct {
 	Posts []*PostCardData `json:"posts"`
 	Error string          `json:"error"`
@@ -25,6 +27,13 @@ type PostData struct {
 	CommentsError string         `json:"comments_error"`
 }
 
+type CreatePostData struct {
+	Title   string `json:"title"`
+	Content string `json:"content"`
+	Author  string `json:"author"`
+	Error   string `json:"error"`
+}
+
 type CommentData struct {
 	CommentID  string `json:"comment_id"`
 	Content    string `json:"content"`
@@ -33,4 +42,32 @@ type CommentData struct {
 	AvatarLink string `json:"avatar_link"`
 	DataTime   string `json:"data_time"`
 	ReplyToID  string `json:"reply_to_id"`
+}
+
+type ArchiveData struct {
+	Posts []*ArchivedPostData `json:"posts"`
+	Error string              `json:"error"`
+}
+
+type ArchivedPostData struct {
+	ID         string         `json:"id"`
+	Title      string         `json:"title"`
+	CreatedAt  time.Time      `json:"created_at"`
+	ArchivedAt time.Time      `json:"archived_at"`
+	Comments   []*CommentData `json:"comments"`
+}
+
+type ArchivedPostPageData struct {
+	Post         *ArchivedPostDetail `json:"post"`
+	Comments     []*CommentData      `json:"comments"`
+	Error        string              `json:"error"`
+	CommentError string              `json:"comment_error"`
+}
+
+type ArchivedPostDetail struct {
+	ID        string    `json:"id"`
+	Title     string    `json:"title"`
+	Content   string    `json:"content"`
+	ImageURL  string    `json:"image_url"`
+	CreatedAt time.Time `json:"created_at"`
 }

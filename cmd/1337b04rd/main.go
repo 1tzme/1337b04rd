@@ -89,14 +89,14 @@ func main() {
 	// Set up HTTP routes
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", postHandler.GetCatalog)
-	// mux.HandleFunc("/archive", postHandler.GetArchive)
+	mux.HandleFunc("/archive", postHandler.GetArchive)
 	mux.HandleFunc("/post/", postHandler.GetPost)
 	// mux.HandleFunc("/archived-post/", postHandler.GetArchivedPost)
-	// mux.HandleFunc("/create-post", postHandler.GetCreatePostPage)
+	mux.HandleFunc("/create-post", postHandler.GetCreatePostPage)
 	// mux.HandleFunc("/profile", postHandler.GetProfilePage)
 	// mux.HandleFunc("/archive/", postHandler.HandleArchivePost)
 	// mux.HandleFunc("/delete/", postHandler.HandleDeletePost)
-	// mux.HandleFunc("/api/posts", postHandler.CreatePost)
+	mux.HandleFunc("/api/posts", postHandler.CreatePost)
 	// mux.HandleFunc("/api/comments", postHandler.CreateComment)
 
 	// Start the cleanup service

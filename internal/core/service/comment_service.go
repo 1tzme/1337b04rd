@@ -57,8 +57,8 @@ func (s *CommentService) CreateComment(ctx context.Context, postID, replyToID, t
 
 	imagePath := ""
 	if image != nil {
-		imageKey := fmt.Sprintf("comments/%s", commentID)
-		uploadedPath, err := s.storage.UploadFile(ctx, "images", imageKey, image)
+		imageKey := fmt.Sprintf("comment-%s", commentID)
+		uploadedPath, err := s.storage.UploadFile(ctx, imageKey, image)
 		if err != nil {
 			slog.Error("Failed to upload content image", slog.String("commentID", commentID), slog.String("error", err.Error()))
 			return nil, fmt.Errorf("failed to upload image: %w", err)

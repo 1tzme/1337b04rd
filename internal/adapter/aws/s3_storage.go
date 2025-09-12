@@ -56,7 +56,8 @@ func NewS3Storage(endpoint, bucket, accessKey, secretKey string, useSSL bool) (*
 }
 
 // UploadFile uploads a file to S3
-func (s *S3Storage) UploadFile(ctx context.Context, bucket string, key string, data io.Reader) (string, error) {
+func (s *S3Storage) UploadFile(ctx context.Context, key string, data io.Reader) (string, error) {
+	bucket := s.bucket
 	// Check if bucket exists, create it if not
 	exists, errBucketExists := s.client.BucketExists(ctx, bucket)
 	if errBucketExists != nil {
@@ -68,9 +69,19 @@ func (s *S3Storage) UploadFile(ctx context.Context, bucket string, key string, d
 		if err != nil {
 			return "", fmt.Errorf("error creating bucket: %w", err)
 		}
-		
+
 		// Set bucket policy to allow public read
-		policy := `{"Version":"2012-10-17","Statement":[{"Action":["s3:GetObject"],"Effect":"Allow","Principal":{"AWS":["*"]},"Resource":["arn:aws:s3:::%s/*"],"Sid":""}]}`
+		policy := `{
+			"Version": "2012-10-17",
+			"Statement": [
+				{
+					"Action": ["s3:GetObject"],
+					"Effect": "Allow",
+					"Principal": "*",
+					"Resource": ["arn:aws:s3:::%s/*"]
+				}
+			]
+		}`
 		err = s.client.SetBucketPolicy(ctx, bucket, fmt.Sprintf(policy, bucket))
 		if err != nil {
 			return "", fmt.Errorf("error setting bucket policy: %w", err)
@@ -90,7 +101,7 @@ func (s *S3Storage) UploadFile(ctx context.Context, bucket string, key string, d
 	if s.useSSL {
 		protocol = "https"
 	}
-	
+
 	imageURL := fmt.Sprintf("%s://%s/%s/%s", protocol, s.publicEndpoint, bucket, key)
 	return imageURL, nil
 }

@@ -38,8 +38,8 @@ func (s *PostService) CreatePost(ctx context.Context, title, text string, image 
 
 	imagePath := ""
 	if image != nil {
-		imageKey := fmt.Sprintf("posts/%s/image", postID)
-		uploadedPath, err := s.storage.UploadFile(ctx, "posts", imageKey, image)
+		imageKey := fmt.Sprintf("post-%s", postID)
+		uploadedPath, err := s.storage.UploadFile(ctx, imageKey, image)
 		if err != nil {
 			slog.Error("Failed to upload post image", slog.String("postID", postID), slog.String("error", err.Error()))
 			return nil, fmt.Errorf("failed to upload image: %w", err)

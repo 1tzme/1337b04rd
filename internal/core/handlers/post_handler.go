@@ -27,7 +27,7 @@ func (h *PostHandler) GetCatalog(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	slog.Info("Handling GetCatalog request", slog.String("method", r.Method), slog.String("url", r.URL.Path))
 
-	posts, err := h.postService.GetAllPosts(ctx)
+	posts, err := h.postService.GetActivePosts(ctx)
 	if err != nil {
 		slog.Error("Failed to get active posts", slog.String("error", err.Error()))
 		h.writeTemplate(w, "catalog.html", CatalogData{Error: "Failed to load posts"})
@@ -36,6 +36,12 @@ func (h *PostHandler) GetCatalog(w http.ResponseWriter, r *http.Request) {
 
 	catalogData := CatalogData{Posts: make([]*PostCardData, 0, len(posts))}
 	for _, post := range posts {
+		// Skip archived posts in the catalog view
+		if !post.ArchivedAt.IsZero() {
+			slog.Warn("Skipping archived post in catalog", slog.String("postID", post.ID))
+			continue
+		}
+		
 		comments, err := h.commentService.GetCommentsByPostID(ctx, post.ID)
 		if err != nil {
 			slog.Warn("Failed to get comments for post", slog.String("postID", post.ID), slog.String("error", err.Error()))
@@ -67,6 +73,13 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Error("Failed to get post", slog.String("postID", postID), slog.String("error", err.Error()))
 		h.writeError(w, "Post not found", http.StatusNotFound)
+		return
+	}
+
+	// Check if post is archived and redirect to archived view if it is
+	if !post.ArchivedAt.IsZero() {
+		slog.Info("Post is archived, redirecting to archived view", slog.String("postID", postID))
+		http.Redirect(w, r, "/archived-post/"+postID, http.StatusSeeOther)
 		return
 	}
 

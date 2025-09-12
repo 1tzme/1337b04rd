@@ -16,7 +16,7 @@ func (h *PostHandler) writeTemplate(w http.ResponseWriter, templateName string, 
 }
 
 func (h *PostHandler) writeError(w http.ResponseWriter, message string, statusCode int) {
-	w.Header().Set("Content_Type", "text/html")
+	w.Header().Set("Content-Type", "text/html")
 	w.WriteHeader(statusCode)
 
 	errorData := map[string]interface{}{

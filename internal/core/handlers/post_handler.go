@@ -163,7 +163,7 @@ func (h *PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		file.Close()
 	}
 
-	http.Redirect(w, r, "/post"+post.ID, http.StatusSeeOther)
+	http.Redirect(w, r, "/post/"+post.ID, http.StatusSeeOther)
 }
 
 func (h *PostHandler) GetCreatePostPage(w http.ResponseWriter, r *http.Request) {

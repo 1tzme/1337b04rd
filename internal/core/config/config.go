@@ -8,15 +8,16 @@ import (
 
 // Config represents the application configuration
 type Config struct {
-	Port            int
-	DatabaseURL     string
-	S3Endpoint      string
-	S3Bucket        string
-	S3AccessKey     string
-	S3SecretKey     string
-	S3UseSSL        bool
-	RickAndMortyAPI string
-	TemplatesDir    string
+	Port             int
+	DatabaseURL      string
+	S3Endpoint       string
+	S3PublicEndpoint string
+	S3Bucket         string
+	S3AccessKey      string
+	S3SecretKey      string
+	S3UseSSL         bool
+	RickAndMortyAPI  string
+	TemplatesDir     string
 }
 
 // NewConfig creates a new Config
@@ -55,6 +56,7 @@ func NewConfig() (*Config, error) {
 	}
 
 	config.S3Endpoint = getEnv("S3_ENDPOINT", "localhost:9000")
+	config.S3PublicEndpoint = getEnv("PUBLIC_S3_ENDPOINT", config.S3Endpoint)
 	config.S3Bucket = getEnv("S3_BUCKET", "1337b04rd")
 	config.S3AccessKey = getEnv("S3_ACCESS_KEY", "minioadmin")
 	config.S3SecretKey = getEnv("S3_SECRET_KEY", "minioadmin")

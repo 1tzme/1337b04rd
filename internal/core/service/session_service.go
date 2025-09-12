@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"time"
-
-	"github.com/google/uuid"
 
 	"1337b04rd/internal/core/models"
 	"1337b04rd/internal/port"
@@ -33,9 +33,12 @@ func (s *SessionService) CreateSession(ctx context.Context, userID string) (*mod
 		return nil, fmt.Errorf("failed to get user for session: %w", err)
 	}
 	
-	// Create session with 30-day expiry
+	sessionID, err := s.generateID()
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate session ID: %w", err)
+	}
 	session := &models.Session{
-		ID:        fmt.Sprintf("session-%s", uuid.NewString()[:8]),
+		ID:        sessionID,
 		UserID:    user.ID,
 		UserName:  user.Name,
 		Avatar:    user.Avatar,
@@ -76,4 +79,13 @@ func (s *SessionService) GetSession(ctx context.Context, id string) (*models.Ses
 // DeleteSession deletes a session
 func (s *SessionService) DeleteSession(ctx context.Context, id string) error {
 	return s.repo.DeleteSession(ctx, id)
+}
+
+func (s *SessionService) generateID() (string, error) {
+		bytes := make([]byte, 16)
+	_, err := rand.Read(bytes)
+	if err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(bytes), nil
 }

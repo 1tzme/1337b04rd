@@ -97,7 +97,7 @@ func (s *CleanupService) CheckForArchiving(ctx context.Context, currentTime time
 
 func (s *CleanupService) shouldArchivePost(ctx context.Context, postID string, postCreatedAt time.Time, currentTime time.Time) (bool, error) {
 	var lastCommentTime time.Time
-	var hasComments bool
+	hasComments := false
 
 	if s.commentService != nil {
 		comments, err := s.commentService.GetCommentsByPostID(ctx, postID)
@@ -105,12 +105,9 @@ func (s *CleanupService) shouldArchivePost(ctx context.Context, postID string, p
 			slog.Error("Failed to get comments for post archive check", slog.String("postID", postID), slog.String("error", err.Error()))
 			return false, err
 		}
-		hasComments := false
+
 		if len(comments) > 0 {
 			hasComments = true
-		}
-
-		if hasComments {
 			lastCommentTime = comments[0].CreatedAt
 			for _, comment := range comments {
 				if comment.CreatedAt.After(lastCommentTime) {
@@ -121,15 +118,21 @@ func (s *CleanupService) shouldArchivePost(ctx context.Context, postID string, p
 	}
 
 	if !hasComments {
-		tenMinAgo := currentTime.Add(10 * time.Minute)
+		tenMinAgo := currentTime.Add(-10 * time.Minute)
 		if postCreatedAt.Before(tenMinAgo) {
-			slog.Info("Post shoud be archived", slog.String("postID", postID), slog.Time("postCreatedAt", postCreatedAt))
+			slog.Info("Post should be archived (no comments)",
+				slog.String("postID", postID),
+				slog.Time("postCreatedAt", postCreatedAt),
+				slog.Time("currentTime", currentTime))
 			return true, nil
 		}
 	} else {
-		fifteenMinAgo := currentTime.Add(15 * time.Minute)
+		fifteenMinAgo := currentTime.Add(-15 * time.Minute)
 		if lastCommentTime.Before(fifteenMinAgo) {
-			slog.Info("Post should be archived", slog.String("postID", postID), slog.Time("lastComment", lastCommentTime))
+			slog.Info("Post should be archived (inactive comments)",
+				slog.String("postID", postID),
+				slog.Time("lastComment", lastCommentTime),
+				slog.Time("currentTime", currentTime))
 			return true, nil
 		}
 	}

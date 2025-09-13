@@ -352,8 +352,8 @@
                     </div>
                 </div>
                 <div class="comment-header-right">
-                    <span class="post-date">Created: {{.Post.CreatedAt.Format "Jan 02, 2006 at 15:04"}}</span>
-                    <span class="archive-badge">Archived: {{.Post.ArchivedAt.Format "Jan 02, 2006 at 15:04"}}</span>
+                    <span class="post-date">Created: {{formatDate .Post.CreatedAt}}</span>
+                    <span class="archive-badge">Archived: {{formatDate .Post.ArchivedAt}}</span>
                     <div class="post-actions">
                         <form method="POST" action="/delete/{{.Post.ID}}" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this post? This action cannot be undone.');">
                             <button type="submit" class="action-btn delete-btn">Delete</button>

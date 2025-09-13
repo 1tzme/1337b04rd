@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 )
 
 func (h *PostHandler) GetArchive(w http.ResponseWriter, r *http.Request) {
@@ -34,7 +35,7 @@ func (h *PostHandler) GetArchive(w http.ResponseWriter, r *http.Request) {
 				ImageLink:  comment.ImagePath,
 				UserName:   comment.UserName,
 				AvatarLink: comment.Avatar,
-				DataTime:   comment.CreatedAt.Format("Jan 02, 2006 at 15:04"),
+				DataTime:   comment.CreatedAt.In(time.FixedZone("UTC+5", 5*60*60)).Format("Jan 02, 2006 at 15:04"),
 				ReplyToID:  comment.ReplyToID,
 			})
 		}
@@ -102,7 +103,7 @@ func (h *PostHandler) GetArchivedPost(w http.ResponseWriter, r *http.Request) {
 			ImageLink:  comment.ImagePath,
 			UserName:   comment.UserName,
 			AvatarLink: comment.Avatar,
-			DataTime:   comment.CreatedAt.Format("Jan 02, 2006 at 15:04"),
+			DataTime:   comment.CreatedAt.In(time.FixedZone("UTC+5", 5*60*60)).Format("Jan 02, 2006 at 15:04"),
 			ReplyToID:  comment.ReplyToID,
 		})
 	}

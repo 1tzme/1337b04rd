@@ -53,9 +53,10 @@ func main() {
 	defer db.Close()
 
 	// Set up template functions first
+	utcPlus5 := time.FixedZone("UTC+5", 5*60*60)
 	templateFuncs := template.FuncMap{
 		"formatDate": func(t time.Time) string {
-			return t.Format("Jan 02, 2006 at 15:04")
+			return t.In(utcPlus5).Format("Jan 02, 2006 at 15:04")
 		},
 	}
 

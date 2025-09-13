@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 )
 
 type PostHandler struct {
@@ -41,7 +42,7 @@ func (h *PostHandler) GetCatalog(w http.ResponseWriter, r *http.Request) {
 			slog.Warn("Skipping archived post in catalog", slog.String("postID", post.ID))
 			continue
 		}
-		
+
 		comments, err := h.commentService.GetCommentsByPostID(ctx, post.ID)
 		if err != nil {
 			slog.Warn("Failed to get comments for post", slog.String("postID", post.ID), slog.String("error", err.Error()))
@@ -97,7 +98,7 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 		ImageLink:     post.ImagePath,
 		UserName:      post.UserName,
 		UserAvatar:    post.Avatar,
-		DataTime:      post.CreatedAt.Format("Jan 02, 2006 at 15:04"),
+		DataTime:      post.CreatedAt.In(time.FixedZone("UTC+5", 5*60*60)).Format("Jan 02, 2006 at 15:04"),
 		Comments:      make([]*CommentData, 0, len(comments)),
 		CommentsError: commentError,
 	}
@@ -109,7 +110,7 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 			ImageLink:  comment.ImagePath,
 			UserName:   comment.UserName,
 			AvatarLink: comment.Avatar,
-			DataTime:   comment.CreatedAt.Format("Jan 02, 2006 at 15:04"),
+			DataTime:   comment.CreatedAt.In(time.FixedZone("UTC+5", 5*60*60)).Format("Jan 02, 2006 at 15:04"),
 			ReplyToID:  comment.ReplyToID,
 		})
 	}

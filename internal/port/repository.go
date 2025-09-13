@@ -19,6 +19,7 @@ type Repository interface {
 	CreateComment(ctx context.Context, comment *models.Comment) error
 	GetComment(ctx context.Context, id string) (*models.Comment, error)
 	GetCommentsByPostID(ctx context.Context, postID string) ([]*models.Comment, error)
+	DeleteCommentsByPostID(ctx context.Context, postID string) error
 
 	// User and session operations
 	CreateSession(ctx context.Context, session *models.Session) error

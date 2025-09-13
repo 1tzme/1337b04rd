@@ -146,6 +146,13 @@ func (r *PostgresRepository) GetCommentsByPostID(ctx context.Context, postID str
 	return comments, nil
 }
 
+// DeleteCommentsByPostID deletes all comments for a post from the database
+func (r *PostgresRepository) DeleteCommentsByPostID(ctx context.Context, postID string) error {
+	query := `DELETE FROM comments WHERE post_id = $1`
+	_, err := r.db.ExecContext(ctx, query, postID)
+	return err
+}
+
 // CreateSession creates a new session in the database
 func (r *PostgresRepository) CreateSession(ctx context.Context, session *models.Session) error {
 	query := `INSERT INTO sessions (id, user_id, user_name, avatar, expires_at) VALUES ($1, $2, $3, $4, $5)`

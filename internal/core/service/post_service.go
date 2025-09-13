@@ -160,6 +160,35 @@ func (s *PostService) DeletePost(ctx context.Context, id string) error {
 		}
 	}
 
+	// Get all comments for the post to delete their images
+	comments, err := s.repo.GetCommentsByPostID(ctx, id)
+	if err != nil {
+		slog.Error("Failed to get comments for post before deletion", slog.String("postID", id), slog.String("error", err.Error()))
+		// Continue with post deletion even if we can't get comments
+	} else {
+		// Delete all comment images from storage
+		for _, comment := range comments {
+			if comment.ImagePath != "" {
+				if err := s.storage.DeleteFile(ctx, "comments", comment.ImagePath); err != nil {
+					slog.Warn("Failed to delete comment image file",
+						slog.String("commentID", comment.ID),
+						slog.String("imagePath", comment.ImagePath),
+						slog.String("error", err.Error()))
+					// Continue deleting other images even if one fails
+				} else {
+					slog.Info("Comment image deleted", slog.String("commentID", comment.ID), slog.String("imagePath", comment.ImagePath))
+				}
+			}
+		}
+	}
+
+	// Delete all comments associated with the post
+	if err := s.repo.DeleteCommentsByPostID(ctx, id); err != nil {
+		slog.Error("Failed to delete comments for post", slog.String("postID", id), slog.String("error", err.Error()))
+		return fmt.Errorf("failed to delete post comments: %w", err)
+	}
+	slog.Info("Post comments deleted successfully", slog.String("postID", id))
+
 	// Delete the post from the database
 	if err := s.repo.DeletePost(ctx, id); err != nil {
 		slog.Error("Failed to delete post from database", slog.String("postID", id), slog.String("error", err.Error()))

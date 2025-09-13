@@ -3,8 +3,10 @@ package handlers
 import (
 	appctx "1337b04rd/internal/core/context"
 	"1337b04rd/internal/port"
+	"fmt"
 	"html/template"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
 	"strings"
 	"time"
@@ -63,6 +65,16 @@ func (h *PostHandler) GetCatalog(w http.ResponseWriter, r *http.Request) {
 
 func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+
+	if strings.HasSuffix(r.URL.Path, "/comment") {
+		if r.Method == http.MethodPost {
+			h.CreateComment(w, r)
+			return
+		}
+		h.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
 	postID := strings.TrimPrefix(r.URL.Path, "/post/")
 	slog.Info("Handling GetPost request", slog.String("postID", postID), slog.String("method", r.Method))
 	if postID == "" {
@@ -112,6 +124,7 @@ func (h *PostHandler) GetPost(w http.ResponseWriter, r *http.Request) {
 			AvatarLink: comment.Avatar,
 			DataTime:   comment.CreatedAt.In(time.FixedZone("UTC+5", 5*60*60)).Format("Jan 02, 2006 at 15:04"),
 			ReplyToID:  comment.ReplyToID,
+			ReplyDepth: comment.ReplyDepth,
 		})
 	}
 
@@ -200,57 +213,60 @@ func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
 	ctx := r.Context()
 
+	path := strings.Trim(r.URL.Path, "/")
+	path = strings.TrimSuffix(path, "/comment")
+	postID := strings.TrimPrefix(path, "post/")
+
 	// Get session data from context using proper context keys
-	appCtx := r.Context()
-	userID, ok := appCtx.Value(appctx.UserIDKey).(string)
-	userName, userNameOk := appCtx.Value(appctx.UserNameKey).(string)
-	userAvatar, userAvatarOk := appCtx.Value(appctx.UserAvatarKey).(string)
+	userID, ok := ctx.Value(appctx.UserIDKey).(string)
+	userName, userNameOk := ctx.Value(appctx.UserNameKey).(string)
+	userAvatar, userAvatarOk := ctx.Value(appctx.UserAvatarKey).(string)
 
 	if !ok || !userNameOk || !userAvatarOk || userID == "" {
-		slog.Error("Session data not found in context")
+		slog.Error("Session data not found in context", slog.Bool("userID_ok", ok), slog.Bool("userName_ok", userNameOk), slog.Bool("userAvatar_ok", userAvatarOk))
 		h.writeError(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	err := r.ParseMultipartForm(10 << 20)
-	if err != nil {
-		h.writeError(w, "Failed to parse form", http.StatusBadRequest)
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
+		slog.Error("Failed to parse multipart form", slog.String("error", err.Error()))
+		h.writeError(w, "Failed to parse form data", http.StatusBadRequest)
 		return
 	}
 
-	postID := strings.TrimSpace(r.FormValue("post_id"))
 	text := strings.TrimSpace(r.FormValue("comment"))
 	replyToID := strings.TrimSpace(r.FormValue("reply_to"))
 
-	if postID == "" {
-		h.writeError(w, "Post ID is required", http.StatusBadRequest)
-		return
-	}
-
+	slog.Info("Creating comment", slog.String("postID", postID), slog.String("text", text), slog.String("replyToID", replyToID), slog.String("userID", userID))
 	if text == "" {
+		slog.Error("Empty comment text")
 		h.writeError(w, "Comment text is required", http.StatusBadRequest)
 		return
 	}
 
-	file, _, err := r.FormFile("file")
-	if err != nil && err != http.ErrMissingFile {
+	var file multipart.File
+	if _, fh, err := r.FormFile("file"); err == nil && fh != nil {
+		if file, err = fh.Open(); err != nil {
+			slog.Error("Failed to open uploaded file", slog.String("error", err.Error()))
+			h.writeError(w, "Failed to process image", http.StatusBadRequest)
+			return
+		}
+		defer file.Close()
+	} else if err != http.ErrMissingFile {
+		slog.Error("Failed to get form file", slog.String("error", err.Error()))
 		h.writeError(w, "Failed to process image", http.StatusBadRequest)
 		return
 	}
 
-	_, err = h.commentService.CreateComment(ctx, postID, replyToID, text, file, userID, userName, userAvatar)
+	comment, err := h.commentService.CreateComment(ctx, postID, replyToID, text, file, userID, userName, userAvatar)
 	if err != nil {
-		slog.Error("Failed to create comment", slog.String("error", err.Error()))
-		h.writeError(w, "Failed to create comment", http.StatusInternalServerError)
+		slog.Error("Failed to create comment", slog.String("error", err.Error()), slog.String("postID", postID), slog.String("userID", userID))
+		h.writeError(w, fmt.Sprintf("Failed to create comment: %v", err), http.StatusInternalServerError)
 		return
 	}
 
-	if file != nil {
-		file.Close()
-	}
-
+	slog.Info("Comment created successfully", slog.String("commentID", comment.ID), slog.String("postID", postID))
 	http.Redirect(w, r, "/post/"+postID, http.StatusSeeOther)
 }

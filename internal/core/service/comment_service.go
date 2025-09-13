@@ -117,9 +117,10 @@ func (s *CommentService) GetCommentsByPostID(ctx context.Context, postID string)
 		slog.Error("Failed to get comments for post", slog.String("postID", postID), slog.String("error", err.Error()))
 		return nil, fmt.Errorf("failed to get comments: %w", err)
 	}
+	sortedComments := s.sortCommentsByReplies(comments)
 
 	slog.Info("Comments retrieved successfully", slog.String("postID", postID), slog.Int("count", len(comments)))
-	return comments, nil
+	return sortedComments, nil
 }
 
 // Helper methods
@@ -132,4 +133,41 @@ func (s *CommentService) generateID() (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(bytes), nil
+}
+
+// sortCommentsByReplies sorts comments so that replies appear after their parent comments
+func (s *CommentService) sortCommentsByReplies(comments []*models.Comment) []*models.Comment {
+	commentMap := make(map[string]*models.Comment)
+	for _, comment := range comments {
+		commentMap[comment.ID] = comment
+	}
+
+	repliesMap := make(map[string][]*models.Comment)
+	var rootComments []*models.Comment
+
+	for _, comment := range comments {
+		if comment.ReplyToID == "" {
+			rootComments = append(rootComments, comment)
+		} else {
+			repliesMap[comment.ReplyToID] = append(repliesMap[comment.ReplyToID], comment)
+		}
+	}
+
+	var sortedComments []*models.Comment
+	var addComment func(comment *models.Comment, depth int)
+	addComment = func(comment *models.Comment, depth int) {
+		comment.ReplyDepth = depth
+		sortedComments = append(sortedComments, comment)
+
+		if replies, exists := repliesMap[comment.ID]; exists {
+			for _, reply := range replies {
+				addComment(reply, depth+1)
+			}
+		}
+	}
+	for _, rootComment := range rootComments {
+		addComment(rootComment, 0)
+	}
+
+	return sortedComments
 }

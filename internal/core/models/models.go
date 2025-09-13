@@ -19,15 +19,16 @@ type Post struct {
 
 // Comment represents a comment on a post or another comment
 type Comment struct {
-	ID        string
-	PostID    string
-	ReplyToID string
-	Text      string
-	ImagePath string
-	UserID    string
-	UserName  string
-	Avatar    string
-	CreatedAt time.Time
+	ID         string
+	PostID     string
+	ReplyToID  string
+	Text       string
+	ImagePath  string
+	UserID     string
+	UserName   string
+	Avatar     string
+	CreatedAt  time.Time
+	ReplyDepth int
 }
 
 // Session represents a user session

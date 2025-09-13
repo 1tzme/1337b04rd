@@ -44,6 +44,7 @@ type CommentData struct {
 	AvatarLink string `json:"avatar_link"`
 	DataTime   string `json:"data_time"`
 	ReplyToID  string `json:"reply_to_id"`
+	ReplyDepth int    `json:"reply_depth"`
 }
 
 type ArchiveData struct {

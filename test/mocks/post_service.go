@@ -1,10 +1,11 @@
 package mocks
 
 import (
-	"1337b04rd/internal/core/models"
 	"context"
 	"io"
 	"time"
+
+	"1337b04rd/internal/core/models"
 )
 
 // MockPostService is a mock implementation of port.PostService

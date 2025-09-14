@@ -1,9 +1,10 @@
 package service
 
 import (
-	"1337b04rd/test/mocks"
 	"context"
 	"testing"
+
+	"1337b04rd/test/mocks"
 )
 
 func TestCreateUser(t *testing.T) {

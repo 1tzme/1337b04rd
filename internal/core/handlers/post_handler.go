@@ -1,8 +1,6 @@
 package handlers
 
 import (
-	appctx "1337b04rd/internal/core/context"
-	"1337b04rd/internal/port"
 	"fmt"
 	"html/template"
 	"log/slog"
@@ -10,6 +8,9 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	appctx "1337b04rd/internal/core/context"
+	"1337b04rd/internal/port"
 )
 
 type PostHandler struct {

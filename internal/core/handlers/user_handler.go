@@ -1,11 +1,12 @@
 package handlers
 
 import (
-	appctx "1337b04rd/internal/core/context"
-	"1337b04rd/internal/port"
 	"encoding/json"
 	"log/slog"
 	"net/http"
+
+	appctx "1337b04rd/internal/core/context"
+	"1337b04rd/internal/port"
 )
 
 // UserHandler handles HTTP requests for user operations

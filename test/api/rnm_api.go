@@ -1,9 +1,10 @@
 package api
 
 import (
-	"1337b04rd/internal/adapter/api"
 	"context"
 	"testing"
+
+	"1337b04rd/internal/adapter/api"
 )
 
 func TestGetCharacter(t *testing.T) {

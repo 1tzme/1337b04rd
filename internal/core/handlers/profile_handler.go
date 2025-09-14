@@ -1,9 +1,10 @@
 package handlers
 
 import (
-	appctx "1337b04rd/internal/core/context"
 	"log/slog"
 	"net/http"
+
+	appctx "1337b04rd/internal/core/context"
 )
 
 func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
@@ -14,7 +15,7 @@ func (h *PostHandler) GetProfilePage(w http.ResponseWriter, r *http.Request) {
 	userName, userNameOk := ctx.Value(appctx.UserNameKey).(string)
 	userAvatar, userAvatarOk := ctx.Value(appctx.UserAvatarKey).(string)
 	sessionID, sessionIDOk := ctx.Value(appctx.SessionIDKey).(string)
-	
+
 	if !ok || !userNameOk || !userAvatarOk || !sessionIDOk || userID == "" {
 		slog.Error("Session data not found in context")
 		h.writeTemplate(w, "profile.html", ProfileData{

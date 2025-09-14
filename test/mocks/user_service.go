@@ -1,8 +1,9 @@
 package mocks
 
 import (
-	"1337b04rd/internal/core/models"
 	"context"
+
+	"1337b04rd/internal/core/models"
 )
 
 // MockUserService is a mock implementation of port.UserService

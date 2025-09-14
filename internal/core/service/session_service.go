@@ -32,7 +32,7 @@ func (s *SessionService) CreateSession(ctx context.Context, userID string) (*mod
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user for session: %w", err)
 	}
-	
+
 	sessionID, err := s.generateID()
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate session ID: %w", err)
@@ -44,13 +44,13 @@ func (s *SessionService) CreateSession(ctx context.Context, userID string) (*mod
 		Avatar:    user.Avatar,
 		ExpiresAt: time.Now().Add(30 * 24 * time.Hour), // 30 days
 	}
-	
+
 	// Save session to database
 	err = s.repo.CreateSession(ctx, session)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create session in database: %w", err)
 	}
-	
+
 	return session, nil
 }
 
@@ -61,18 +61,18 @@ func (s *SessionService) GetSession(ctx context.Context, id string) (*models.Ses
 	if err != nil {
 		return nil, fmt.Errorf("failed to get session: %w", err)
 	}
-	
+
 	if session == nil {
 		return nil, nil
 	}
-	
+
 	// Check if session is expired
 	if time.Now().After(session.ExpiresAt) {
 		// Delete expired session
 		_ = s.repo.DeleteSession(ctx, id)
 		return nil, nil
 	}
-	
+
 	return session, nil
 }
 
@@ -82,7 +82,7 @@ func (s *SessionService) DeleteSession(ctx context.Context, id string) error {
 }
 
 func (s *SessionService) generateID() (string, error) {
-		bytes := make([]byte, 16)
+	bytes := make([]byte, 16)
 	_, err := rand.Read(bytes)
 	if err != nil {
 		return "", err

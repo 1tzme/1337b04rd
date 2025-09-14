@@ -14,7 +14,7 @@ func (r *PostgresRepository) GetPostsByUserID(ctx context.Context, userID string
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var posts []*models.Post
 	for rows.Next() {
 		var post models.Post
@@ -35,7 +35,7 @@ func (r *PostgresRepository) GetCommentsByUserID(ctx context.Context, userID str
 		return nil, err
 	}
 	defer rows.Close()
-	
+
 	var comments []*models.Comment
 	for rows.Next() {
 		var comment models.Comment

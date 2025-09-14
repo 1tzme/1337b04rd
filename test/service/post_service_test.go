@@ -1,10 +1,11 @@
 package service
 
 import (
-	"1337b04rd/test/mocks"
 	"bytes"
 	"context"
 	"testing"
+
+	"1337b04rd/test/mocks"
 )
 
 func TestCreatePost(t *testing.T) {

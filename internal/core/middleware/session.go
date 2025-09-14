@@ -28,19 +28,19 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Get session cookie
 		cookie, err := r.Cookie("session")
-		
+
 		var userID, userName, userAvatar, sessionID string
-		
+
 		if err == nil && cookie.Value != "" {
 			// If there's a session cookie, try to get the session
 			sessionID = cookie.Value
-			
+
 			// Try to get the existing session
 			session, err := m.sessionService.GetSession(r.Context(), sessionID)
 			if err != nil {
 				log.Printf("Error getting session: %v", err)
 			}
-			
+
 			if session != nil {
 				// Session exists and is valid
 				userID = session.UserID
@@ -60,7 +60,7 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 					userID = user.ID
 					userName = user.Name
 					userAvatar = user.Avatar
-					
+
 					// Create a new session
 					session, err := m.sessionService.CreateSession(r.Context(), user.ID)
 					if err != nil {
@@ -70,7 +70,7 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 						sessionID = session.ID
 					}
 				}
-				
+
 				// Set a session cookie
 				http.SetCookie(w, &http.Cookie{
 					Name:     "session",
@@ -96,7 +96,7 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 				userID = user.ID
 				userName = user.Name
 				userAvatar = user.Avatar
-				
+
 				// Create a new session
 				session, err := m.sessionService.CreateSession(r.Context(), user.ID)
 				if err != nil {
@@ -106,7 +106,7 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 					sessionID = session.ID
 				}
 			}
-			
+
 			// Set a session cookie
 			http.SetCookie(w, &http.Cookie{
 				Name:     "session",
@@ -118,14 +118,14 @@ func (m *SessionMiddleware) Middleware(next http.Handler) http.Handler {
 				SameSite: http.SameSiteLaxMode,
 			})
 		}
-		
+
 		// Add user data to context
 		ctx := r.Context()
 		ctx = context.WithValue(ctx, appctx.UserIDKey, userID)
 		ctx = context.WithValue(ctx, appctx.UserNameKey, userName)
 		ctx = context.WithValue(ctx, appctx.UserAvatarKey, userAvatar)
 		ctx = context.WithValue(ctx, appctx.SessionIDKey, sessionID)
-		
+
 		// Continue with the updated context
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})

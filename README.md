@@ -1,5 +1,7 @@
 # 1337b04rd - Anonymous Imageboard
 
+![бекулумба](тяги-бархатные.gif)
+
 A modern take on classic imageboards with a hacker aesthetic, implementing secure and efficient communication through a RESTful API.
 
 ## Learning Objectives

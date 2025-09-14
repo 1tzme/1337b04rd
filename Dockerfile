@@ -8,7 +8,7 @@ WORKDIR /app
 COPY . .
 
 # Build the Go app using vendored dependencies
-RUN go build -mod=vendor -o app ./cmd/1337b04rd/main.go
+RUN go build -o app ./cmd/1337b04rd/main.go
 
 # Use a minimal image for running
 FROM alpine:latest
